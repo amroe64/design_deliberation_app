@@ -4,6 +4,26 @@ Everything a student may see is here, except that each student is only ever
 sent THEIR OWN private facts (see game.Game.student_view).
 """
 
+import json
+from pathlib import Path
+
+# Study settings (timers, incentive message, role highlights, brief check, post-study survey...).
+# Edit team_session/config/study.json, not this file.
+STUDY_PATH = Path(__file__).resolve().parent.parent / "config" / "study.json"
+
+
+def _strip(o):
+    """Drop the "_note" keys, which are only there for people editing the file."""
+    if isinstance(o, dict):
+        return {k: _strip(v) for k, v in o.items() if not k.startswith("_")}
+    if isinstance(o, list):
+        return [_strip(v) for v in o]
+    return o
+
+
+STUDY = _strip(json.loads(STUDY_PATH.read_text(encoding="utf-8")))
+REASON_MIN = int(STUDY.get("reason_min_chars", 10))
+
 BUDGET = 57
 
 FEATURES = [
@@ -20,6 +40,12 @@ FEATURES = [
     {"id": "F11", "name": "Conformal-coated board", "price": 8, "shared": 21, "plain": "A thin coating over the circuit board that guards against moisture.", "kw": ["conformal", "coating", "coated"]},
     {"id": "F12", "name": "Pre-calibrated sensor module", "price": 15, "shared": 15, "plain": "A sensor that arrives already adjusted, so the factory skips that step.", "kw": ["pre-calibrated", "precalibrated", "calibrat"]},
 ]
+
+# Feature type (for the round summary and the brief), from the study settings
+TYPE_OF = {fid: t for t, ids in STUDY["feature_types"].items() for fid in ids}
+for _f in FEATURES:
+    _f["type"] = TYPE_OF.get(_f["id"], "Other")
+FEATURE_TYPES = list(STUDY["feature_types"])
 
 # Researcher only. Never sent to students.
 TRUE_VAL = {"F01": 62, "F03": 73, "F04": 0, "F10": 83, "F12": 55, "F06": 5, "F05": 90, "F07": 67, "F09": 9}
@@ -89,8 +115,40 @@ SAMPLE_CAUCUS_R2 = {"ME": "Looks good to me. Please keep F01 and F03.", "MF": "I
                     "HF": "Keep F05 and F07, those matter most from my testing."}
 
 
+def quiz_for(role):
+    """Brief check questions for one role: the shared ones, then ones about that role's own test results."""
+    q = STUDY["comprehension"]
+    return list(q.get("shared", [])) + list(q.get(role, []))
+
+
+def quiz_all():
+    """Every brief check question, for the export columns."""
+    q = STUDY["comprehension"]
+    return [x for k in ["shared"] + ROLE_KEYS for x in q.get(k, [])]
+
+
+def post_study_keys():
+    ps = STUDY["post_study"]
+    return [q["id"] for q in ps["about_you"]] + [a["id"] for a in ps["agree"]] + ([ps["open"]["id"]] if ps.get("open") else [])
+
+
+def post_study_items(cond):
+    """Post-study survey for a condition: (about-you questions, agree items, open question)."""
+    ps = STUDY["post_study"]
+    agree = [a for a in ps["agree"] if not a.get("conditions") or cond in a["conditions"]]
+    return ps["about_you"], agree, ps.get("open")
+
+
+def post_study_complete(answers, cond):
+    about, agree, _ = post_study_items(cond)
+    return all(str(answers.get(q["id"], "")).strip() for q in about) and all(answers.get(a["id"]) for a in agree)
+
+
 def public_content():
     """What every browser may load: no private facts, no true values."""
-    return {"msg_max": MSG_MAX, "budget": BUDGET, "features": [{k: f[k] for k in ("id", "name", "price", "shared", "plain")} for f in FEATURES],
+    return {"msg_max": MSG_MAX, "budget": BUDGET, "features": [{k: f[k] for k in ("id", "name", "price", "shared", "plain", "type")} for f in FEATURES],
+            "feature_types": FEATURE_TYPES, "feature_images": STUDY.get("feature_images", {}), "reason_min": REASON_MIN,
+            "incentive": STUDY["incentive_text"] if STUDY.get("show_incentive_message") else None,
+            "summary_view": STUDY.get("summary_view", "board"), "post_study": STUDY["post_study"],
             "roles": ROLES, "role_keys": ROLE_KEYS, "pre": PRE, "post_common": POST_COMMON, "post_ai": POST_AI,
             "cond": {k: {kk: v[kk] for kk in ("shared", "mediator", "final")} for k, v in COND.items()}}

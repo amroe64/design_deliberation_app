@@ -89,6 +89,13 @@ class DB:
                 e.get("text"), " ".join(e.get("set") or []), int(bool(e.get("private"))),
                 json.dumps({k: v for k, v in e.items() if k not in core})))
 
+    def update_log(self, sid, e):
+        """A message edited before its round closed: the row keeps the latest text and vote; every
+        version, with its time, is in extra.versions (and each edit is also an 'edit' event)."""
+        core = {"id", "seq", "ts", "round", "who", "pid", "kind", "text", "set", "private", "t", "session", "team", "condition"}
+        self.x("UPDATE team_log SET text=?, picks=?, extra=? WHERE session_id=? AND log_id=?",
+               (e.get("text"), " ".join(e.get("set") or []), json.dumps({k: v for k, v in e.items() if k not in core}), sid, e["id"]))
+
     # ---- reads
     def latest_session(self):
         r = self.q("SELECT * FROM sessions ORDER BY created_at DESC LIMIT 1")

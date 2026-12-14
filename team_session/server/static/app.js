@@ -138,6 +138,7 @@ if (MODE === 'projector') document.documentElement.classList.add('is-proj');
 const TOKEN_KEY = 'tds_token' + (qs.get('seat') ? '_' + qs.get('seat') : '');   // ?seat=2 lets you test several phones in one browser
 let CT = null;           // public task content
 let BUDGET = 57, FEAT = {};
+const IMG_BASE = '/static/assets/features/';
 
 async function api(path, body, method){
   if (ARCH_ID() && !body && !method && path.startsWith('/api/admin/') && !path.startsWith('/api/admin/saved')) path = '/api/admin/saved/' + ARCH_ID() + '/api/' + path.slice(11);
@@ -163,10 +164,38 @@ function setBlock(set){
   return `<ul class="setlist">${set.map(id => `<li><span><span class="fid">${id}</span> ${esc(FEAT[id].name)}</span><span>$${FEAT[id].price}</span></li>`).join('')}
     <li><span>Total</span><span>$${cost(set)} of $${BUDGET}</span></li></ul>`;
 }
-function sharedTable(){
-  return `<table><thead><tr><th>ID</th><th>Feature</th><th class="num">Price</th><th class="num">Table value</th></tr></thead><tbody>
-  ${CT.features.map(f => `<tr><td class="fid">${f.id}</td><td>${esc(f.name)}<div class="small muted">${esc(f.plain)}</div></td><td class="num">$${f.price}</td><td class="num">${f.shared}</td></tr>`).join('')}</tbody></table>`;
+/* Pilot fix 1c: a picture per feature (config feature_images), else a line icon for its type */
+const TYPE_ICON = {Durability:'shield', Manufacturing:'tool', Usability:'hand'};
+function featImg(f){
+  const src = (CT.feature_images || {})[f.id];
+  return `<span class="fimg">${src ? `<img src="${IMG_BASE}${esc(src)}" alt="">` : `<i class="ic ic-${TYPE_ICON[f.type] || 'list'}"></i>`}</span>`;
 }
+/* Pilot fix 1a: features that matter to this person's role get a colored edge and a tag */
+function keyTag(on){ return on ? '<span class="keytag">Key for your role</span>' : ''; }
+function sharedTable(keys, rc){
+  keys = keys || [];
+  return `<table><thead><tr><th>ID</th><th>Feature</th><th class="num">Price</th><th class="num">Table value</th></tr></thead><tbody>
+  ${CT.features.map(f => { const k = keys.includes(f.id); return `<tr class="${k ? 'keyrow' : ''}" ${k ? `style="--rc:${rc}"` : ''}><td class="fid">${f.id}</td><td><div class="fname">${featImg(f)}<div>${esc(f.name)}${keyTag(k)}<div class="small muted">${esc(f.plain)}</div></div></div></td><td class="num">$${f.price}</td><td class="num">${f.shared}</td></tr>`; }).join('')}</tbody></table>`;
+}
+/* Pilot fix 1b: "what this means" and a small bar chart under each test result */
+function factBars(fc){
+  if (!fc.bars || !fc.bars.length) return '';
+  return `<div class="fbars">${fc.bars.map(([lab, n, of]) => `<div class="fbar"><span>${esc(lab)}</span><span class="trk"><i style="width:${of ? Math.round(n / of * 100) : 0}%"></i></span><b>${n} of ${of}</b></div>`).join('')}
+    ${fc.unit ? `<div class="unit">Bars show: ${esc(fc.unit)}</div>` : ''}</div>`;
+}
+/* Pilot fix 6b: display-only incentive line (off unless the config turns it on) */
+function incentive(){ return CT.incentive ? `<div class="incentive"><i class="ic ic-flag"></i>${esc(CT.incentive)}</div>` : ''; }
+/* Pilot fix 4: the round summary as rows grouped by feature type */
+function boardHTML(b){
+  const who = rs => rs.length ? rs.map(r => `<span class="rchip" style="--rc:${ROLE_COLOR[r]}">${CT.roles[r].short}</span>`).join('') : '<span>no one</span>';
+  return `<div class="board"><div class="small muted">In the design now: features at least 2 of 3 picked this round (${b.design.length ? '$' + cost(b.design) + ' of $' + BUDGET : 'none yet'}).</div>
+    ${b.groups.map(g => `<div class="bgroup"><h4><i class="ic ic-${TYPE_ICON[g.type] || 'list'}"></i>${esc(g.type)}</h4>
+      ${g.features.map(x => `<div class="brow ${x.in_design ? 'in' : ''}"><div class="bn"><span class="fid">${x.id}</span> ${esc(FEAT[x.id].name)}</div>
+        <div class="bd ${x.in_design ? '' : 'out'}">${x.in_design ? '<i class="ic ic-check"></i>In the design' : 'Not in the design'}</div>
+        <div class="bw"><span>Supports: ${who(x.support)}</span><span>Concerns: ${who(x.concern)}</span></div></div>`).join('')}</div>`).join('')}</div>`;
+}
+const REASON_MIN = () => (CT && CT.reason_min) || 10;
+function reasonOK(t){ return (t || '').trim().length >= REASON_MIN(); }
 const ROLE_COLOR = {ME:'var(--ME)', MF:'var(--MF)', HF:'var(--HF)'};
 
 /* ===================================================================== */
@@ -189,7 +218,8 @@ function renderSoon(){ if (!renderQueued){ renderQueued = true; requestAnimation
 /* STUDENT                                                                */
 /* ===================================================================== */
 let TOKEN = null, V = null;
-const L = {tab:'brief', lastStep:null, text:'', compose:null, tapped:[], comment:'', rdraft:{}, joinErr:'', code:qs.get('code') || '', tabSince:Date.now(), seenStart:{}, busy:false};
+const L = {tab:'brief', lastStep:null, text:'', compose:null, tapped:[], comment:'', rdraft:{}, joinErr:'', code:qs.get('code') || '', tabSince:Date.now(), seenStart:{}, busy:false,
+           cardSince:Date.now(), editing:false, editPicks:[], editText:'', ps:{}};
 
 async function act(type, data, opts){
   if (!TOKEN || WATCH) return;
@@ -280,34 +310,39 @@ function phaseBar(tm){
 }
 function briefPanel(tm){
   const RO = CT.roles[tm.role], me = tm.me, canInsert = me.step.startsWith('post');
-  let h = `<div class="card"><div class="ptitle">My role brief</div><h2>${RO.name}</h2><p class="muted">${RO.goal}</p>
+  let h = `${incentive()}<div class="card"><div class="ptitle">My role brief</div><h2>${RO.name}</h2><p class="muted">${RO.goal}</p>
     <h3>The task</h3>
     <p>Your team is choosing features for a <b>low-cost home blood-pressure and blood-oxygen monitor</b>. There are 12 possible features. <b>The team can spend at most $${BUDGET}.</b> All 12 would cost $126. Pick the set with the <b>most total value</b> at $${BUDGET} or less.</p>
     <p class="small muted">Value is in benefit points. More points means more good for the people who use the monitor.</p>
     <h3>Your role</h3><p>${RO.intro}</p></div>
-  <div class="card"><h3 style="margin-top:0">Shared table</h3><p class="small muted">All three teammates see this same table. Some values in it may be wrong.</p>${sharedTable()}</div>
+  <div class="card"><h3 style="margin-top:0">Shared table</h3><p class="small muted">All three teammates see this same table. Some values in it may be wrong.${(tm.key_features || []).length ? ' Rows marked <b>Key for your role</b> are the ones your role knows most about.' : ''}</p>${sharedTable(tm.key_features, ROLE_COLOR[tm.role])}</div>
   <div class="card"><div class="private" style="--rc:${ROLE_COLOR[tm.role]}"><span class="tag"><i class="ic ic-lock"></i>Only you can see this</span>
     <p class="small" style="margin-top:2px">Teammates cannot see your brief unless you tell them.</p>
-    ${tm.facts.map(fc => `<div class="fact"><span class="fx">${fc.id}</span><div><b>${fc.f} ${esc(FEAT[fc.f].name)}:</b> ${esc(fc.raw)}</div>
+    ${tm.facts.map(fc => `<div class="fact"><span class="fx">${fc.id}</span><div style="flex:1"><b>${fc.f} ${esc(FEAT[fc.f].name)}:</b> ${esc(fc.raw)}
+      ${fc.meaning ? `<div class="meaning">${esc(fc.meaning)}</div>` : ''}${factBars(fc)}</div>
       </div>`).join('')}
     <p class="small" style="margin-bottom:0">Nobody else on your team ran these tests. What do your results mean for the table? That is for you to work out.</p></div></div>`;
   if (me.step === 'card'){
-    const c = me.chk, done = c.role && c.see && CT.pre.every(([k]) => me.pre[k]);
-    h += `<div class="card"><h3 style="margin-top:0">Two quick questions</h3>
+    const c = me.chk, quiz = tm.quiz || [], qa = me.quiz || {};
+    const done = c.role && c.see && CT.pre.every(([k]) => me.pre[k]) && quiz.every(q => qa[q.id]);
+    h += `<div class="card"><h3 style="margin-top:0">Quick questions</h3>
       <div class="q"><b>1. What is your role?</b><div class="opt">${CT.role_keys.map(k => `<button data-act="chk" data-k="role" data-v="${k}" class="${c.role === k ? 'on' : ''}">${CT.roles[k].short}</button>`).join('')}</div>
         ${c.role ? (c.role === tm.role ? '<div class="good">Correct.</div>' : `<div class="fix">Not quite. You are the ${RO.name}.</div>`) : ''}</div>
       <div class="q"><b>2. Can your teammates see this brief?</b><div class="opt">${[['yes','Yes'],['no','No']].map(([v,l]) => `<button data-act="chk" data-k="see" data-v="${v}" class="${c.see === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         ${c.see ? (c.see === 'no' ? '<div class="good">Correct. Only you can see it.</div>' : '<div class="fix">Not quite. Only you can see your brief. Teammates only learn it if you tell them.</div>') : ''}</div>
+      ${quiz.map((q, i) => { const a = qa[q.id];   /* Pilot fix 1d: one try; a wrong answer shows the right one and why */
+        return `<div class="q quiz"><b>${i + 3}. ${esc(q.q)}</b><div class="opt">${q.options.map(o => `<button data-act="quiz" data-id="${q.id}" data-v="${esc(o)}" ${a ? 'disabled' : ''} class="${a && o === q.answer ? 'right' : a && o === a.value ? 'wrong' : ''}">${esc(o)}</button>`).join('')}</div>
+        ${a ? (a.correct ? `<div class="good">Correct. ${esc(q.why || '')}</div>` : `<div class="fix">Not quite. The answer is ${esc(q.answer)}. ${esc(q.why || '')}</div>`) : ''}</div>`; }).join('')}
       <h3>Before you start (1 minute)</h3>${CT.pre.map(([k, q]) => `<div class="q">${esc(q)}${likert('pre', k, me.pre[k])}</div>`).join('')}
       <button class="btn" data-act="ready" ${done && !V.session.paused ? '' : 'disabled'}>I'm ready</button></div>`;
   }
   return h;
 }
 function pickRows(me){
-  const c = cost(me.picks);
-  return CT.features.map(f => { const on = me.picks.includes(f.id), dim = !on && c + f.price > BUDGET;
-      return `<label class="pick ${dim ? 'dim' : ''}"><input type="checkbox" data-act="pick" data-id="${f.id}" ${on ? 'checked' : ''} ${dim ? 'disabled' : ''}>
-        <div><div class="nm"><span class="fid">${f.id}</span> ${esc(f.name)}</div><div class="ds">Table value ${f.shared}</div></div><div class="pr">$${f.price}</div></label>`; }).join('');
+  const c = cost(me.picks), tm = V && V.team, keys = (tm && tm.key_features) || [], rc = tm ? ROLE_COLOR[tm.role] : '';
+  return CT.features.map(f => { const on = me.picks.includes(f.id), dim = !on && c + f.price > BUDGET, k = keys.includes(f.id);
+      return `<label class="pick ${dim ? 'dim' : ''} ${k ? 'keyrow' : ''}" ${k ? `style="--rc:${rc}"` : ''}><input type="checkbox" data-act="pick" data-id="${f.id}" ${on ? 'checked' : ''} ${dim ? 'disabled' : ''}>
+        ${featImg(f)}<div><div class="nm"><span class="fid">${f.id}</span> ${esc(f.name)}${keyTag(k)}</div><div class="ds">Table value ${f.shared}</div></div><div class="pr">$${f.price}</div></label>`; }).join('');
 }
 function picker(me, label){
   const c = cost(me.picks), over = c > BUDGET;
@@ -323,14 +358,16 @@ function receipt(me, shared, text){
     <div class="pk-line"><i>–</i><span><b>Left out:</b> ${(typeof FEATURES !== 'undefined' ? FEATURES : CT.features).filter(f => !me.picks.includes(f.id)).map(f => f.id).join(' ') || 'nothing'}</span></div>
     <div class="pk-line ${t ? '' : 'miss'}"><i>${t ? '✓' : '!'}</i><span><b>Reasons:</b> ${t ? `${words} word${words === 1 ? '' : 's'} · "${esc(t.length > 60 ? t.slice(0, 60) + '…' : t)}"` : 'no message yet'}</span></div>`;
 }
-function sendHint(me, paused, text){
-  return paused ? 'Paused by the researcher.' : cost(me.picks) > BUDGET ? 'Your vote is over budget. Untick a feature.' : !(text || '').trim() ? 'Write your reasons to send.' : 'Both parts are sent together, in one go.';
+function sendHint(me, paused, text, edit){
+  const t = (text || '').trim();
+  return paused ? 'Paused by the researcher.' : cost(me.picks) > BUDGET ? 'Your vote is over budget. Untick a feature.' : !t ? 'Write your reasons to send.'
+    : t.length < REASON_MIN() ? `Give a reason of at least ${REASON_MIN()} characters.` : edit ? 'Your changes replace your earlier answer for this round.' : 'Both parts are sent together, in one go.';
 }
 /* opt: {shared, cond, round, rounds, paused, text} */
 function packet(me, o){
-  const fb = o.cond === 'caucus' && o.round > 1, c = cost(me.picks), over = c > BUDGET, hasPicks = me.picks.length && !over, hasText = !!(o.text || '').trim();
+  const fb = o.cond === 'caucus' && o.round > 1, c = cost(me.picks), over = c > BUDGET, hasPicks = me.picks.length && !over, hasText = reasonOK(o.text);
   const msgTitle = o.cond === 'caucus' && fb ? 'What should change, and why?' : o.cond === 'facilitated' ? "Your answer to the Mediator's question" : 'Why these, and why not the others?';
-  return `<div class="packet ${o.shared ? 'team' : 'priv'}">
+  return `${incentive()}<div class="packet ${o.shared ? 'team' : 'priv'}">
     <div class="pk-head"><div>${o.shared ? '<i class="ic ic-team"></i>Your submission to the team' : '<i class="ic ic-lock"></i>Your private submission to the Mediator'}</div><span>Round ${o.round} of ${o.rounds}</span></div>
     <div class="pk-intro"><b>Your picks are your vote. In your message, explain <u>why you picked these</u> and <u>why you left the others out</u>, using what's in your brief.</b>${o.shared ? ' Teammates see both parts after all 3 send.' : ' Only the Mediator sees this.'}</div>
     <div class="pk-body">
@@ -340,19 +377,22 @@ function packet(me, o){
         <div class="bar ${over ? 'over' : ''}"><i style="width:${Math.min(100, c/BUDGET*100)}%"></i></div>${pickRows(me)}</div>
       <div class="pk-step ${hasText ? 'ok' : ''}" id="pk-msgstep"><div class="pk-num">${hasText ? '✓' : '2'}</div>
         <div class="pk-title"><b>${msgTitle}</b></div>
-        <p class="pk-sub">${fb ? 'Say what you would add or drop from the draft, and why. Use your own findings if they help.' : `Say what makes your picks worth it, and what is wrong with the ones you skipped. Use your test results, in your own words. Keep it short: ${(CT.msg_max || 300)} characters at most.`}</p>
+        <p class="pk-sub">${fb ? 'Say what you would add or drop from the draft, and why. Use your own findings if they help.' : `Say what makes your picks worth it, and what is wrong with the ones you skipped. Use your test results, in your own words. At least ${REASON_MIN()} characters, ${(CT.msg_max || 300)} at most.`}</p>
         <textarea id="composer" data-act="text" maxlength="${(CT.msg_max || 300)}" placeholder="I picked … because … I left out … because …">${esc(o.text || '')}</textarea><div class="pk-count" id="pkcount">${countTxt(o.text)}</div></div>
     </div>
     <div class="pk-receipt" id="pkreceipt">${receipt(me, o.shared, o.text)}</div>
-    <div class="pk-send"><button class="btn" id="sendbtn" data-act="send" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>${o.shared ? 'Send vote + message to team' : 'Send vote + message to Mediator'}</button>
-      <p class="small muted" id="sendhint">${sendHint(me, o.paused, o.text)}</p></div></div>`;
+    <div class="pk-send">${o.edit
+      ? `<button class="btn" id="sendbtn" data-act="saveedit" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>Save changes</button>
+         <button class="btn ghost" data-act="canceledit">Keep my earlier answer</button>`
+      : `<button class="btn" id="sendbtn" data-act="send" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>${o.shared ? 'Send vote + message to team' : 'Send vote + message to Mediator'}</button>`}
+      <p class="small muted" id="sendhint">${sendHint(me, o.paused, o.text, o.edit)}</p></div></div>`;
 }
 /* update the parts of the card that depend on the text, without redrawing (keeps the keyboard open) */
 function packetLive(me, shared, paused, text){
   const rc = document.getElementById('pkreceipt'), hn = document.getElementById('sendhint'), st = document.getElementById('pk-msgstep');
-  if (rc) rc.innerHTML = receipt(me, shared, text); if (hn) hn.textContent = sendHint(me, paused, text);
+  if (rc) rc.innerHTML = receipt(me, shared, text); if (hn) hn.textContent = sendHint(me, paused, text, L.editing);
   const ct = document.getElementById('pkcount'); if (ct){ ct.textContent = countTxt(text); const left = (CT.msg_max || 300) - text.length; ct.className = 'pk-count' + (left <= 0 ? ' full' : left <= 40 ? ' near' : ''); }
-  if (st){ const ok = !!text.trim(); st.classList.toggle('ok', ok); st.querySelector('.pk-num').textContent = ok ? '✓' : '2'; }
+  if (st){ const ok = reasonOK(text); st.classList.toggle('ok', ok); st.querySelector('.pk-num').textContent = ok ? '✓' : '2'; }
 }
 function rateRow(tm, e){
   const v = tm.me.ratings[e.id];
@@ -366,13 +406,13 @@ function thread(tm){
   tm.items.forEach(e => {
     if (e.kind === 'message'){
       const mine = e.who === tm.role;
-      rows.push(`<div class="bub ${mine ? 'me' : 'mate'}" data-mid="${e.id}" ${mine ? '' : `style="--rc:${ROLE_COLOR[e.who]}"`}><div class="who">${mine ? 'You' : esc(tm.mates[e.who] ? tm.mates[e.who].label : e.who)} · round ${e.round}</div>${esc(e.text)}${e.set && e.set.length ? `<div class="sentset">Vote: ${e.set.map(x => `<span class="pk-chip" style="--pbg:#E6E8EF">${x}</span>`).join('')} $${cost(e.set)}</div>` : ''}</div>`);
+      rows.push(`<div class="bub ${mine ? 'me' : 'mate'}" data-mid="${e.id}" ${mine ? '' : `style="--rc:${ROLE_COLOR[e.who]}"`}><div class="who">${mine ? 'You' : esc(tm.mates[e.who] ? tm.mates[e.who].label : e.who)} · round ${e.round}${mine && e.edited ? '<span class="edited">· edited</span>' : ''}</div>${esc(e.text)}${e.set && e.set.length ? `<div class="sentset">Vote: ${e.set.map(x => `<span class="pk-chip" style="--pbg:#E6E8EF">${x}</span>`).join('')} $${cost(e.set)}</div>` : ''}</div>`);
     } else if (e.kind === 'question'){
       rows.push(`<div class="aicard" data-mid="${e.id}"><div class="ah"><span>Question · written by the Mediator (AI)</span><span>Round ${e.round}</span></div><div class="ab">${esc(e.text)}</div></div>`);
     } else if (e.kind === 'recap' || e.kind === 'draft'){
-      const title = e.kind === 'recap' ? 'Recap' : tm.cond === 'caucus' ? (e.version === 'Final' ? 'Final team decision' : 'Draft team decision') : 'Team decision';
+      const title = e.kind === 'recap' ? (e.board && CT.summary_view !== 'text' ? 'Round summary' : 'Recap') : tm.cond === 'caucus' ? (e.version === 'Final' ? 'Final team decision' : 'Draft team decision') : 'Team decision';
       rows.push(`<div class="aicard" data-mid="${e.id}"><div class="ah"><span>${title} · written by the Mediator (AI)</span><span>${esc(e.version || '')} · ${e.t}</span></div>
-        <div class="ab">${esc(e.text)}${e.set ? setBlock(e.set) : ''}</div><div class="based">Based on input from: ${esc(e.based_on)}. No one's words are quoted.</div>${rateRow(tm, e)}</div>`);
+        <div class="ab">${e.kind === 'recap' && e.board && CT.summary_view !== 'text' ? boardHTML(e.board) : esc(e.text) + (e.set ? setBlock(e.set) : '')}</div><div class="based">Based on input from: ${esc(e.based_on)}. No one's words are quoted.</div>${rateRow(tm, e)}</div>`);
     } else if (e.kind === 'final'){
       rows.push(`<div class="bub sys"><div class="who">Team decision · majority vote</div>These are the features at least 2 of 3 people picked in the last round.${setBlock(e.set)}</div>`);
     }
@@ -384,15 +424,20 @@ function waiting(tm, n){
   const last = n === V.session.rounds, c = tm.cond;
   const what = c === 'caucus' ? (last ? 'the final decision' : 'a draft') : c === 'facilitated' ? (last ? 'the team decision' : 'its next question') : 'a recap';
   return `<div class="card wait">${tm.pending ? `<h2>The Mediator is thinking</h2><div class="dots"><i></i><i></i><i></i></div><p class="muted">It is writing ${what}. This can take a little while.</p>`
-    : `<h2>Waiting for your teammates</h2><p class="muted">${c === 'caucus' ? 'The Mediator writes a draft once all three of you have sent your message.' : "Everyone sees the round's messages once all three of you have posted."}</p>
-       <div class="mates">${Object.keys(tm.mates).map(k => `<span class="mate ${done.includes(k) ? 'ok' : ''}">${done.includes(k) ? '✓ ' : ''}${CT.roles[k].short}</span>`).join('')}</div>`}</div>`;
+    : `<h2>Waiting on teammates</h2><p class="muted">${tm.can_edit ? 'You can still edit your answer until the round closes. ' : ''}${c === 'caucus' ? 'The Mediator writes a draft once all three of you have sent your message.' : "Everyone sees the round's messages once all three of you have posted."}</p>
+       <div class="mates">${Object.keys(tm.mates).map(k => `<span class="mate ${done.includes(k) ? 'ok' : ''}">${done.includes(k) ? '✓ ' : ''}${CT.roles[k].short}</span>`).join('')}</div>
+       ${tm.can_edit ? `<div class="editbar"><button class="btn ghost" data-act="startedit" data-n="${n}"><i class="ic ic-edit"></i>Edit my answer</button></div>` : ''}`}</div>`;
 }
 function chatPanel(tm){
   const shared = CT.cond[tm.cond].shared, me = tm.me;
   let h = `<div class="ptitle">${shared ? 'Team chat' : 'Mediator chat'}</div>
     <div class="chanhead ${shared ? 'team' : 'priv'}">${shared ? '<i class="ic ic-team"></i>Team — all 3 members see this' : '<i class="ic ic-lock"></i>Private — only you and the Mediator'}</div>
     <div class="card">${me.step === 'card' ? '<p class="muted">The chat opens after you read your brief.</p>' : thread(tm)}</div>`;
-  if (me.step.startsWith('wait')) h += waiting(tm, roundOf(me.step));
+  if (me.step.startsWith('wait')){
+    const n = roundOf(me.step);
+    if (L.editing && tm.can_edit) h += packet({...me, picks:L.editPicks}, {shared, cond:tm.cond, round:n, rounds:V.session.rounds, paused:V.session.paused, text:L.editText, edit:true});
+    else { L.editing = false; h += waiting(tm, n); }
+  }
   if (me.step.startsWith('post')) h += packet(me, {shared, cond:tm.cond, round:roundOf(me.step), rounds:V.session.rounds, paused:V.session.paused, text:L.text});
   return h;
 }
@@ -403,18 +448,27 @@ function guidePanel(tm){
     <p class="small muted" style="margin-bottom:0">Your participant ID: <b>${V.pid}</b>. Give this to a researcher if you need help.</p></div>`;
   if (me.step === 'final'){
     h += `<div class="card"><h2>Team decision</h2>${setBlock(tm.final)}<h3>Can you accept this as the team's decision?</h3><p class="muted small">Your answer is private.</p>
-      <textarea data-act="comment" id="endorse-c" placeholder="Optional: why?">${esc(L.comment)}</textarea>
-      <div class="btns"><button class="btn" data-act="endorse" data-yes="1" ${paused ? 'disabled' : ''}>Yes, I accept</button><button class="btn ghost" data-act="endorse" data-yes="0" ${paused ? 'disabled' : ''}>No</button></div></div>`;
+      <textarea data-act="comment" id="endorse-c" placeholder="Why? At least ${REASON_MIN()} characters.">${esc(L.comment)}</textarea>
+      <p class="small muted" id="endorse-hint">${reasonOK(L.comment) ? 'Thanks. Now choose yes or no.' : `Give a reason of at least ${REASON_MIN()} characters, then choose.`}</p>
+      <div class="btns"><button class="btn endorse-b" data-act="endorse" data-yes="1" ${paused || !reasonOK(L.comment) ? 'disabled' : ''}>Yes, I accept</button><button class="btn ghost endorse-b" data-act="endorse" data-yes="0" ${paused || !reasonOK(L.comment) ? 'disabled' : ''}>No</button></div></div>`;
   }
   if (me.step === 'survey'){
     const items = CT.post_common.concat(med ? CT.post_ai : []);
-    const complete = items.every(([k]) => me.sv[k]) && me.sv.leak;
+    const ps = tm.post_study || {about:[], agree:[]}, psv = k => (L.ps[k] ?? me.ps[k] ?? '');
+    const psDone = ps.about.every(q => String(psv(q.id)).trim()) && ps.agree.every(q => me.ps[q.id]);
+    const complete = items.every(([k]) => me.sv[k]) && me.sv.leak && psDone;
     h += `<div class="card"><h2>Survey</h2><p class="muted small">On your own. About 2 minutes.</p>
       ${CT.post_common.map(([k,q]) => `<div class="q">${esc(q)}${likert('sv', k, me.sv[k])}</div>`).join('')}
       <div class="q">Did you talk to a teammate outside the app?<div class="opt">${['No','A little','A lot'].map(v => `<button data-act="leak" data-v="${v}" class="${me.sv.leak === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       ${med ? `<h3>About the Mediator</h3>${CT.post_ai.map(([k,q]) => `<div class="q">${esc(q)}${likert('sv', k, me.sv[k])}</div>`).join('')}` : ''}
       <h3>Which of these did a teammate raise?</h3><p class="small muted">Check all that apply. Some were never said.</p>
       ${tm.recall_items.map(x => `<label class="pick"><input type="checkbox" data-act="recall" data-id="${x.id}" ${me.recall.includes(x.id) ? 'checked' : ''}><div>${esc(x.text)}</div></label>`).join('')}
+      ${ps.agree.length ? `<h3>How did it go?</h3><p class="small muted">1 = strongly disagree, 5 = strongly agree.</p>${ps.agree.map(q => `<div class="q">${esc(q.q)}${likert('ps', q.id, me.ps[q.id])}</div>`).join('')}` : ''}
+      <h3>About you</h3>
+      ${ps.about.map(q => `<div class="q">${esc(q.q)}${q.options ? `<div class="opt">${q.options.map(o => `<button data-act="ps" data-k="${q.id}" data-v="${esc(o)}" class="${me.ps[q.id] === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
+        : `<input type="text" class="ps-text" id="ps-${q.id}" data-act="pstext" data-k="${q.id}" maxlength="120" value="${esc(psv(q.id))}">`}</div>`).join('')}
+      ${ps.open ? `<div class="q">${esc(ps.open.q)} <span class="small muted">(optional)</span><textarea class="ps-text" id="ps-${ps.open.id}" data-act="pstext" data-k="${ps.open.id}" maxlength="500">${esc(psv(ps.open.id))}</textarea></div>` : ''}
+      ${complete ? '' : '<p class="need">Answer every question above to submit. Only the last one is optional.</p>'}
       <button class="btn" data-act="survey" ${complete && !paused ? '' : 'disabled'}>Submit survey</button></div>`;
   }
   if (me.step === 'done') h += `<div class="card wait"><h2>All done. Thank you!</h2><p>Your team's final design:</p>${setBlock(tm.final)}
@@ -434,6 +488,8 @@ function renderStudent(){
     if (L.lastStep === null) L.tabSince = Date.now();
     L.lastStep = step; L.tab = nt;
     if (step.startsWith('post')){ L.text = tm.me.text || ''; L.compose = null; L.tapped = []; }
+    if (step === 'card') L.cardSince = Date.now();
+    L.editing = false;
     L.comment = tm.me.comment || '';
   }
   const tb = (k, l, dot) => `<button data-act="tab" data-tab="${k}" class="${L.tab === k ? 'on' : ''}">${l}${dot ? '<span class="dot"></span>' : ''}</button>`;
@@ -467,7 +523,19 @@ function studentClick(which, b){
     case 'help': return act_('help');
     case 'tab': if (L.tab !== b.dataset.tab){ track('tab', {from:L.tab, to:b.dataset.tab, ms_on_prev:Date.now() - L.tabSince}); L.tab = b.dataset.tab; L.tabSince = Date.now(); render(); window.scrollTo(0,0); } return;
     case 'chk': return act_('chk', {k:b.dataset.k, v:b.dataset.v});
-    case 'lik': return act_('lik', {g:b.dataset.g, k:b.dataset.k, v:+b.dataset.v});
+    case 'quiz': return act_('quiz', {id:b.dataset.id, v:b.dataset.v, ms:Date.now() - L.cardSince});
+    case 'ps': return act_('ps', {k:b.dataset.k, v:b.dataset.v});
+    case 'startedit': {
+      const mine = tm.items.filter(e => e.kind === 'message' && e.who === tm.role && e.round === +b.dataset.n).pop();
+      L.editing = true; L.editPicks = [...((mine && mine.set) || me.picks)]; L.editText = (mine && mine.text) || '';
+      track('edit_open', {round:+b.dataset.n}); render(); return;
+    }
+    case 'canceledit': L.editing = false; track('edit_cancel', {}); render(); return;
+    case 'saveedit': {
+      const data = {n:+b.dataset.n, text:L.editText.trim(), picks:L.editPicks};
+      L.editing = false; return act_('edit', data);
+    }
+    case 'lik': return b.dataset.g === 'ps' ? act_('ps', {k:b.dataset.k, v:+b.dataset.v}) : act_('lik', {g:b.dataset.g, k:b.dataset.k, v:+b.dataset.v});
     case 'leak': return act_('leak', {v:b.dataset.v});
     case 'ready': return act_('ready');
     case 'insfact': {
@@ -486,8 +554,8 @@ function studentClick(which, b){
       return act_('send', data);
     }
     case 'rate': { const mid = b.dataset.mid; clearTimeout(snapTimers['rc' + mid]); return act_('rate', {msg:mid, v:b.dataset.v, comment:L.rdraft[mid] ?? (me.rdraft[mid] || '')}); }
-    case 'endorse': clearTimeout(snapTimers.comment); return (async () => { if (L.comment.trim() && L.comment !== (me.comment || '')) await act('comment', {text:L.comment}, {quiet:true}); act_('endorse', {yes:b.dataset.yes === '1'}); })();
-    case 'survey': return act_('survey');
+    case 'endorse': clearTimeout(snapTimers.comment); return (async () => { if (L.comment !== (me.comment || '')) await act('comment', {text:L.comment}, {quiet:true}); act_('endorse', {yes:b.dataset.yes === '1'}); })();
+    case 'survey': return (async () => { for (const [k, v] of Object.entries(L.ps)){ clearTimeout(snapTimers['ps' + k]); if (v !== (me.ps[k] ?? '')) await act('ps', {k, v}, {quiet:true}); } act_('survey'); })();
   }
 }
 function act_(t, d){ return act(t, d); }
@@ -1310,6 +1378,9 @@ function describe(ev){
     case 'tab': return `${d.auto ? 'Screen moved to' : 'Switched tab'} ${esc(d.from)} → ${esc(d.to)} (${fmtT((d.ms_on_prev || 0) / 1000)} on ${esc(d.from)})`;
     case 'answer': return `${esc(String(d.block).replace('_',' '))}: ${esc(d.item)} = <b>${esc(String(d.value))}</b>${d.correct === false ? ' (wrong)' : d.correct ? ' (right)' : ''}`;
     case 'check': case 'pre': return esc(d.text || ev.type);
+    case 'edit': return `Edited round ${d.round} answer before it closed (version ${d.version}): ${q(d.text)}`;
+    case 'edit_open': return `Opened their round ${d.round} answer to edit`;
+    case 'edit_cancel': return 'Closed the edit without saving';
     case 'insert_fact': return `Tapped “+ Add” on fact <b>${esc(d.fact)}</b>`;
     case 'typing_start': return 'Started typing a message';
     case 'draft_snapshot': return `Paused typing (${esc(String(d.field || '').replace(/:.*/, ''))}, ${d.chars} chars): ${q(d.text)}`;
@@ -1375,7 +1446,7 @@ function feedBody(e){
     default: return `<div class="fd-text">${e.version ? `<b>${esc(e.version)}:</b> ` : ''}${esc(e.text)}</div>${pills ? `<div class="fd-meta">Set ${pills} <b>$${e.cost}</b></div>` : ''}`;
   }
 }
-const FEED_NAMES = {message:'Message', rating:'Card rating', endorse:'Final vote', survey:'Survey', pre:'Pre-survey', check:'Brief check', draft:'AI draft', question:'AI question', recap:'AI recap', final:'Final decision'};
+const FEED_NAMES = {message:'Message', rating:'Card rating', endorse:'Final vote', survey:'Survey', pre:'Pre-survey', check:'Brief check', comprehension:'Brief questions', draft:'AI draft', question:'AI question', recap:'AI recap', final:'Final decision'};
 function adminFeed(){
   const F = A.feedShown || A.feed; if (!F) return '<p class="muted">Loading…</p>';
   const q = A.fq.trim().toLowerCase(), teams = [...new Set(F.items.map(e => e.team).concat(F.typing.map(t => t.team)))].sort((a, b) => a - b);
@@ -1705,6 +1776,11 @@ document.addEventListener('change', e => {
   if (t.classList.contains('fkind')){ t.checked ? A.fkinds.add(t.value) : A.fkinds.delete(t.value); return render(); }
   if (t.id === 'consentonly'){ A.consentOnly = t.checked; return refreshAdmin(); }
   if (MODE !== 'student' || !V || !V.team) return;
+  if (t.dataset.act === 'pick' && L.editing){
+    const id = t.dataset.id; L.editPicks = t.checked ? [...new Set([...L.editPicks, id])].sort() : L.editPicks.filter(x => x !== id);
+    if (cost(L.editPicks) > BUDGET) L.editPicks = L.editPicks.filter(x => x !== id);
+    return render();
+  }
   if (t.dataset.act === 'pick') return act('pick', {id:t.dataset.id, on:t.checked});
   if (t.dataset.act === 'recall') return act('recall', {id:t.dataset.id, on:t.checked});
 });
@@ -1715,14 +1791,27 @@ document.addEventListener('input', e => {
   if (t.id === 'fq'){ A.fq = t.value; return render(); }
   if (t.id === 'peopleq'){ A.q = t.value; return render(); }
   if (MODE !== 'student') return;
+  if (t.dataset.act === 'text' && L.editing){
+    L.editText = t.value;
+    const me2 = {...V.team.me, picks:L.editPicks}, btn = document.getElementById('sendbtn');
+    if (btn) btn.disabled = !reasonOK(t.value) || cost(L.editPicks) > BUDGET || V.session.paused;
+    packetLive(me2, CT.cond[V.team.cond].shared, V.session.paused, L.editText);
+    snap('msg', () => track('draft_snapshot', {field:'edit', text:L.editText}));
+    return;
+  }
   if (t.dataset.act === 'text'){
     if (!L.compose){ L.compose = {start:Date.now(), keys:0, back:0, pastes:0}; track('typing_start', {field:'message'}); }
     L.text = t.value;
-    const btn = document.getElementById('sendbtn'); if (btn && V && V.team) btn.disabled = !t.value.trim() || cost(V.team.me.picks) > BUDGET || V.session.paused;
+    const btn = document.getElementById('sendbtn'); if (btn && V && V.team) btn.disabled = !reasonOK(t.value) || cost(V.team.me.picks) > BUDGET || V.session.paused;
     if (V && V.team) packetLive(V.team.me, CT.cond[V.team.cond].shared, V.session.paused, L.text);
     snap('msg', () => track('draft_snapshot', {text:L.text}));
   }
-  if (t.dataset.act === 'comment'){ L.comment = t.value; snap('comment', () => track('comment', {text:L.comment})); }
+  if (t.dataset.act === 'comment'){
+    L.comment = t.value; snap('comment', () => track('comment', {text:L.comment}));
+    document.querySelectorAll('.endorse-b').forEach(x => { x.disabled = !reasonOK(L.comment) || V.session.paused; });
+    const hn = document.getElementById('endorse-hint'); if (hn) hn.textContent = reasonOK(L.comment) ? 'Thanks. Now choose yes or no.' : `Give a reason of at least ${REASON_MIN()} characters, then choose.`;
+  }
+  if (t.dataset.act === 'pstext'){ const k = t.dataset.k; L.ps[k] = t.value; snap('ps' + k, () => act('ps', {k, v:L.ps[k]})); }
   if (t.dataset.act === 'rdraft'){ const mid = t.dataset.mid; L.rdraft[mid] = t.value; snap('rc' + mid, () => track('rdraft', {msg:mid, text:L.rdraft[mid]})); }
 });
 document.addEventListener('keydown', e => {

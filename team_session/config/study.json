@@ -1,0 +1,93 @@
+{
+  "_about": "Study settings for the Dec 10 pilot fixes. Edit values here, not in the code. The prototype (prototype/index.html) keeps a copy of this file in its STUDY block; change both.",
+
+  "timers": {"on": true, "card": 5, "round1": 6, "round": 3, "final": 1, "survey": 4,
+             "_note": "Minutes per step. 'round' is Round 2 and later (Amr set 3 minutes on Dec 13 after the pilot). The admin Setup tab can still change these for one session."},
+
+  "reason_min_chars": 10,
+
+  "show_incentive_message": false,
+  "incentive_text": "The top 3 teams by design quality win a gift card.",
+  "_incentive_note": "Display only. Nothing in the app scores teams or picks winners. Keep false until the IRB approves it.",
+
+  "summary_view": "board",
+  "_summary_note": "'board' shows the round summary as a table grouped by feature type (who supports, who has concerns). 'text' shows the Mediator's recap paragraph as before.",
+
+  "feature_types": {
+    "Durability": ["F01", "F03", "F04", "F11"],
+    "Manufacturing": ["F02", "F06", "F10", "F12"],
+    "Usability": ["F05", "F07", "F08", "F09"]
+  },
+
+  "role_key_features": {
+    "ME": ["F01", "F03", "F04", "F11"],
+    "MF": ["F02", "F06", "F10", "F12"],
+    "HF": ["F05", "F07", "F08", "F09"],
+    "_note": "Features tagged 'Key for your role' on each person's screen. Each list has one feature with no private test, so the tag does not point only at tested features. TODO: Amr to confirm."
+  },
+
+  "feature_images": {
+    "_note": "Picture per feature. Put files in team_session/server/static/assets/features/ (and prototype/assets/features/) and list them here, e.g. \"F01\": \"F01.png\". Features not listed show a line icon for their type."
+  },
+
+  "fact_notes": {
+    "ME1": {"meaning": "What this means: without the seal, 4 in 10 broke after a spill. With it, none did.",
+            "bars": [["Without seal", 4, 10], ["With seal", 0, 10]], "unit": "failed after a spill"},
+    "ME2": {"meaning": "What this means: the ordinary mount drifted in most units. The matched mount almost never did.",
+            "bars": [["Ordinary mount", 6, 10], ["Matched mount", 1, 10]], "unit": "drifted more than 5 mmHg"},
+    "ME3": {"meaning": "What this means: the standard case held up as well as the reinforced one.",
+            "bars": [["Standard case", 0, 10], ["Reinforced case", 0, 10]], "unit": "cracked or stopped working"},
+    "MF1": {"meaning": "What this means: multi-board units needed rework far more often than single-board units.",
+            "bars": [["Multi-board", 9, 50], ["Single-board", 1, 50]], "unit": "needed rework"},
+    "MF2": {"meaning": "What this means: pre-calibrated modules were faster and none failed the accuracy check.",
+            "bars": [["Hand calibration", 3, 60], ["Pre-calibrated", 0, 60]], "unit": "failed the accuracy check"},
+    "MF3": {"meaning": "What this means: the current supplier is reliable and has room to make more.",
+            "bars": [["On-time orders", 24, 24], ["Spare capacity (%)", 40, 100]], "unit": "current supplier"},
+    "HF1": {"meaning": "What this means: with printed steps, over half put the cuff on wrong. With the voice, few did.",
+            "bars": [["Printed only", 11, 20], ["Voice guidance", 3, 20]], "unit": "put the cuff on wrong"},
+    "HF2": {"meaning": "What this means: the multi-step menu stopped many older users. One button almost never did.",
+            "bars": [["Multi-step menu", 8, 20], ["One button", 1, 20]], "unit": "needed help"},
+    "HF3": {"meaning": "What this means: the two standard sizes fit almost everyone.",
+            "bars": [["Fit standard sizes", 59, 60], ["Needed large", 1, 60]], "unit": "people tested"}
+  },
+
+  "comprehension": {
+    "_note": "Multiple-choice check on the brief. Wrong answers show the right one and why, and the person can go on. The first answer, whether it was right on the first try, and the time taken are saved.",
+    "shared": [
+      {"id": "q_budget", "q": "What is the most your team can spend?", "options": ["$45", "$57", "$63", "There is no limit"], "answer": "$57",
+       "why": "The team can spend at most $57 on all the features together."},
+      {"id": "q_table", "q": "Is every value in the shared table correct?", "options": ["Yes, all of them", "No, some may be wrong"], "answer": "No, some may be wrong",
+       "why": "Some values in the shared table may be wrong. Test results like yours help show which."}
+    ],
+    "ME": [
+      {"id": "q_me", "q": "In your splash test, how many of the 10 prototypes WITH the seal had problems?", "options": ["0", "4", "6", "10"], "answer": "0",
+       "why": "None of the 10 sealed prototypes had problems. 4 of the 10 without the seal did."}
+    ],
+    "MF": [
+      {"id": "q_mf", "q": "In your trial build, which layout needed less rework?", "options": ["Multi-board", "Single-board", "They were the same"], "answer": "Single-board",
+       "why": "1 of 50 single-board units needed rework, compared with 9 of 50 multi-board units."}
+    ],
+    "HF": [
+      {"id": "q_hf", "q": "With printed instructions only, how many of 20 older adults put the cuff on wrong?", "options": ["3", "8", "11", "20"], "answer": "11",
+       "why": "11 of 20 put the cuff on wrong with printed steps. With voice guidance, 3 of 20 did."}
+    ]
+  },
+
+  "post_study": {
+    "_note": "Asked after the final decision, with the survey. 'conditions' limits an item to those conditions.",
+    "about_you": [
+      {"id": "year", "q": "What year are you in?", "options": ["First year", "Second year", "Third year", "Fourth year", "Fifth year or more", "Graduate student"]},
+      {"id": "major", "q": "What is your major?", "type": "text"},
+      {"id": "projects", "q": "How many design team projects have you done before?", "options": ["0", "1-2", "3-5", "6+"]},
+      {"id": "ai_use", "q": "How often do you use AI tools?", "options": ["Never", "Monthly", "Weekly", "Daily"]},
+      {"id": "knew", "q": "Did you know your teammates before today?", "options": ["Yes", "No"]}
+    ],
+    "agree": [
+      {"id": "summary_helped", "q": "The summary helped my team make a decision.", "conditions": ["summary_only"]},
+      {"id": "mediator_helped", "q": "The mediator helped my team share important information.", "conditions": ["caucus", "facilitated", "summary_only"]},
+      {"id": "concerns_heard", "q": "I felt my concerns were heard."},
+      {"id": "satisfied_design", "q": "I am satisfied with my team's final design."}
+    ],
+    "open": {"id": "confusing", "q": "What, if anything, was confusing?"}
+  }
+}

@@ -189,6 +189,31 @@ def neutral_recap(log, rnd, active_roles):
     return "\n".join(lines)
 
 
+def summary_board(log, rnd, active_roles):
+    """The round summary as a table, grouped by feature type. For each feature: is it in the current
+    design (picked by at least 2 of 3 this round), who supports it (picked it) and who has concerns
+    (named it in their message but left it out of their vote).
+    Built from picks and the stand-in's keyword reading of the messages, so no AI is involved."""
+    current = majority_set(log, rnd, len(active_roles))
+    sup, con = {}, {}
+    for r in active_roles:
+        m = next((e for e in posts(log, rnd) if e["who"] == r), None)
+        if not m:
+            continue
+        up, down, mention, _ = analyze([{"text": m["text"]}])
+        for i in m["set"]:
+            sup.setdefault(i, []).append(r)                   # the vote counts as support
+        for i in sort_ids(set(down) | set(up) | set(mention)):
+            if i not in m["set"]:
+                con.setdefault(i, []).append(r)               # named it but left it out
+    groups = []
+    for t in C.FEATURE_TYPES:
+        rows = [{"id": f["id"], "in_design": f["id"] in current, "support": sup.get(f["id"], []), "concern": con.get(f["id"], [])}
+                for f in C.FEATURES if f["type"] == t]
+        groups.append({"type": t, "features": rows})
+    return {"round": rnd, "design": current, "groups": groups}
+
+
 def majority_set(log, rounds, n_active):
     """Features at least 2 of 3 picked in the last round. Over budget: drop the item with the FEWEST
     votes first, ties broken by dropping the most expensive, then by id. Same as

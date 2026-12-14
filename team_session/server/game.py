@@ -21,7 +21,8 @@ STUCK_S = 120
 PID_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
-TIMER_DEFAULTS = {"on": True, "card": 5, "round1": 6, "round": 5, "final": 1, "survey": 4}   # minutes per step
+TIMER_DEFAULTS = {k: C.STUDY.get("timers", {}).get(k, v) for k, v in
+                  {"on": True, "card": 5, "round1": 6, "round": 5, "final": 1, "survey": 4}.items()}   # minutes per step; set in config/study.json
 
 
 def now():
@@ -304,7 +305,8 @@ class Game:
                 roles[r] = None
                 continue
             roles[r] = {"pid": pids[i], "pseudo": names[i], "step": "card", "picks": [], "text": "", "comment": "", "endorse": None,
-                        "wait_since": None, "chk": {}, "pre": {}, "sv": {}, "recall": [], "ratings": {}, "rdraft": {}}
+                        "wait_since": None, "chk": {}, "pre": {}, "sv": {}, "recall": [], "ratings": {}, "rdraft": {},
+                        "quiz": {}, "ps": {}}
             self.seats[pids[i]].update(team=tid, role=r)
         T = {"id": tid, "cond": cond, "roles": roles, "log": [], "drafts": [], "pending": False, "final": None,
              "start": now(), "clock_start": self.clock_now(), "clock_end": None, "seen": {}, **flags}
@@ -457,7 +459,8 @@ class Game:
                 self.log_ev(T, {"round": n + 1, "who": "Mediator", "kind": "question", "text": out, "set": None, **meta})
         elif c == "summary_only":
             self.log_ev(T, {"round": n, "who": "Mediator", "kind": "recap", "text": out, "set": None,
-                            "version": f"Recap {n}", "based_on": by, **meta})
+                            "version": f"Recap {n}", "based_on": by,
+                            "board": rules.summary_board(T["log"], n, self.active(T)), **meta})
         if last and C.COND[c]["final"] == "majority":
             T["final"] = rules.majority_set(T["log"], rounds, len(self.active(T)))
         if last:
@@ -547,12 +550,38 @@ class Game:
             rid, on = a["id"], bool(a["on"])
             R["recall"] = sorted(set(R["recall"]) | {rid}) if on else [x for x in R["recall"] if x != rid]
             self.track(s, "answer", {"block": "recall", "item": rid, "value": on})
+        elif typ == "quiz" and R["step"] == "card":
+            q = next((x for x in C.quiz_for(r) if x["id"] == a.get("id")), None)
+            quiz = R.setdefault("quiz", {})
+            if not q or q["id"] in quiz or a.get("v") not in q["options"]:
+                return                                        # first answer counts; later taps are ignored
+            ok = a["v"] == q["answer"]
+            ms = a.get("ms")
+            quiz[q["id"]] = {"value": a["v"], "correct": ok, "ms": int(ms) if isinstance(ms, (int, float)) else None}
+            self.track(s, "answer", {"block": "comprehension", "item": q["id"], "value": a["v"], "correct": ok,
+                                     "first_try_correct": ok, "ms": quiz[q["id"]]["ms"]})
+        elif typ == "ps" and R["step"] == "survey":
+            k, v = str(a.get("k")), a.get("v")
+            about, agree, opn = C.post_study_items(T["cond"])
+            if k in [q["id"] for q in about] + ([opn["id"]] if opn else []):
+                v = str(v or "")[:500]
+            elif k in [q["id"] for q in agree]:
+                v = int(v)
+            else:
+                return
+            R.setdefault("ps", {})[k] = v
+            self.track(s, "answer", {"block": "post_study", "item": k, "value": v})
         elif typ == "ready" and R["step"] == "card":
             if not (R["chk"].get("role") and R["chk"].get("see") and all(R["pre"].get(k) for k, _ in C.PRE)):
+                return
+            if not all(q["id"] in R.get("quiz", {}) for q in C.quiz_for(r)):
                 return
             self.log_ev(T, {"round": 0, "who": r, "kind": "check", "set": None,
                             "text": f"Brief check: role {'correct' if R['chk']['role'] == r else 'wrong'}, privacy {'correct' if R['chk']['see'] == 'no' else 'wrong'}"})
             self.log_ev(T, {"round": 0, "who": r, "kind": "pre", "answers": dict(R["pre"]), "text": "Pre-survey", "set": None})
+            if R.get("quiz"):
+                self.log_ev(T, {"round": 0, "who": r, "kind": "comprehension", "set": None, "answers": dict(R["quiz"]),
+                                "text": f"Brief check: {sum(1 for x in R['quiz'].values() if x['correct'])} of {len(R['quiz'])} right first try"})
             R["step"] = "post1"
         elif typ == "pick" and R["step"].startswith("post"):
             fid, on = a["id"], bool(a["on"])
@@ -563,13 +592,30 @@ class Game:
                 self.track(s, "pick", {"feature": fid, "on": on, "picks": " ".join(R["picks"]), "cost": rules.cost(R["picks"])})
         elif typ == "send" and R["step"].startswith("post"):
             text = str(a.get("text", "")).strip()[:C.MSG_MAX]
-            if not text or rules.cost(R["picks"]) > C.BUDGET:
+            if len(text) < C.REASON_MIN or rules.cost(R["picks"]) > C.BUDGET:
                 return
             n = round_of(R["step"])
             if n != int(a.get("n", n)):
                 return
             comp = {k: a.get(k) for k in ("compose_ms", "keys", "backspaces", "pastes", "tapped") if a.get(k) is not None}
             self.submit_post(T, r, n, text, R["picks"], compose=comp)
+        elif typ == "edit" and R["step"].startswith("wait"):
+            # Pilot fix: an answer stays editable until the round closes (everyone has sent, or the
+            # researcher closes it). The version in place at close is the one that counts.
+            n = round_of(R["step"])
+            text = str(a.get("text", "")).strip()[:C.MSG_MAX]
+            picks = rules.sort_ids([x for x in a.get("picks", []) if x in rules.FEAT])
+            if T["pending"] or n != int(a.get("n", n)) or len(text) < C.REASON_MIN or rules.cost(picks) > C.BUDGET:
+                return
+            e = next((x for x in T["log"] if x["kind"] == "message" and x["who"] == r and x["round"] == n), None)
+            if not e:
+                return
+            vers = e.setdefault("versions", [{"ts": e["ts"], "text": e["text"], "set": e["set"]}])
+            vers.append({"ts": now(), "text": text, "set": picks})
+            e["text"], e["set"], e["facts_tagged"], e["edited"] = text, picks, rules.fact_tags(text), len(vers) - 1
+            R["picks"] = picks
+            self.db.update_log(self.sid, e)
+            self.track(s, "edit", {"id": e["id"], "round": n, "text": text, "set": picks, "version": len(vers)})
         elif typ == "rate":
             mid, v = a["msg"], a["v"]
             R["ratings"][mid] = v
@@ -584,6 +630,8 @@ class Game:
             R["comment"] = str(a.get("text", ""))[:1000]
             self.track(s, "draft_snapshot", {"field": "accept_comment", "text": R["comment"], "chars": len(R["comment"])})
         elif typ == "endorse" and R["step"] == "final":
+            if len(R["comment"].strip()) < C.REASON_MIN:
+                return                                        # a reason goes with every vote
             yes = bool(a.get("yes"))
             R["endorse"], R["step"] = yes, "survey"
             self.log_ev(T, {"round": "end", "who": r, "kind": "endorse", "accepted": yes, "set": None,
@@ -592,9 +640,11 @@ class Game:
             items = C.POST_COMMON + (C.POST_AI if C.COND[T["cond"]]["mediator"] else [])
             if not (all(R["sv"].get(k) for k, _ in items) and R["sv"].get("leak")):
                 return
+            if not C.post_study_complete(R.get("ps", {}), T["cond"]):
+                return
             R["step"] = "done"
             self.log_ev(T, {"round": "end", "who": r, "kind": "survey", "text": "Post-survey submitted",
-                            "answers": dict(R["sv"]), "recall": list(R["recall"]), "set": None})
+                            "answers": dict(R["sv"]), "recall": list(R["recall"]), "post_study": dict(R.get("ps", {})), "set": None})
         else:
             return
         self.save_team(T)
@@ -624,6 +674,10 @@ class Game:
             wrong_role = sim["persona"] in ("minimal", "confused") and rng.random() < .15
             R["chk"] = {"role": rng.choice([k for k in C.ROLE_KEYS if k != r]) if wrong_role else r, "see": "no" if rng.random() > .05 else "yes"}
             R["pre"] = {"ai_att": rng.randint(2, 5), "exp": rng.randint(1, 4)}
+            for q in C.quiz_for(r):
+                if q["id"] not in R.setdefault("quiz", {}):
+                    v = q["answer"] if rng.random() < .85 else rng.choice(q["options"])
+                    self.student_act(s, {"type": "quiz", "id": q["id"], "v": v, "ms": rng.randint(4000, 30000)})
             self.student_act(s, {"type": "ready"})
         elif R["step"].startswith("post"):
             n = round_of(R["step"])
@@ -651,8 +705,10 @@ class Game:
             fin = set(T.get("final") or [])
             overlap = len(mine & fin) / max(1, len(mine | fin))
             yes = rng.random() < (.92 if overlap >= .6 else .6 if overlap >= .35 else .3)
-            if not yes and sim["persona"] != "minimal" and rng.random() < .6:
+            if not yes:
                 R["comment"] = rng.choice(["it leaves out stuff my tests showed matters", "we ignored the seal data", "i still think the table was off on a few"])
+            else:
+                R["comment"] = rng.choice(["it covers what my tests showed", "fits the budget and has the main ones", "good enough for the team"])
             self.student_act(s, {"type": "endorse", "yes": yes})
         elif R["step"] == "survey":
             lo, hi = P["sat"]
@@ -669,6 +725,12 @@ class Game:
                 if rng.random() < p:
                     rec.append(x["id"])
             R["recall"] = rec
+            about, agree, _ = C.post_study_items(T["cond"])
+            ps = R.setdefault("ps", {})
+            for q in about:
+                ps[q["id"]] = rng.choice(q["options"]) if q.get("options") else rng.choice(["ISE", "ME", "CS", "BSE"])
+            for q in agree:
+                ps[q["id"]] = max(1, min(5, rng.randint(lo, hi)))
             self.student_act(s, {"type": "survey"})
 
     def auto_tick(self):
@@ -716,11 +778,19 @@ class Game:
         if not R.get("step_at"):
             self.stamp_steps(T)
         mates = {k: {"label": self.label(T, k), "step": T["roles"][k]["step"]} for k in self.active(T)}
-        items = [{k: e.get(k) for k in ("id", "kind", "round", "who", "text", "set", "t", "version", "based_on", "private")}
+        items = [{k: e.get(k) for k in ("id", "kind", "round", "who", "text", "set", "t", "version", "based_on", "private", "board", "edited")}
                  for e in rules.visible_items(T, r, self.settings["rounds"])]
         v["team"] = {"id": T["id"], "cond": T["cond"], "pending": T["pending"], "final": T["final"], "mates": mates,
-                     "role": r, "label": self.label(T, r), "me": {k: R[k] for k in ("step", "picks", "text", "comment", "endorse", "chk", "pre", "sv", "recall", "ratings", "rdraft")},
-                     "facts": [{"id": fc["id"], "f": fc["f"], "raw": fc["raw"]} for fc in C.FACTS if fc["role"] == r],       # ONLY this person's private facts
+                     "role": r, "label": self.label(T, r), "me": {**{k: R[k] for k in ("step", "picks", "text", "comment", "endorse", "chk", "pre", "sv", "recall", "ratings", "rdraft")},
+                            "quiz": R.get("quiz", {}), "ps": R.get("ps", {})},
+                     "facts": [{"id": fc["id"], "f": fc["f"], "raw": fc["raw"], **C.STUDY.get("fact_notes", {}).get(fc["id"], {})}
+                               for fc in C.FACTS if fc["role"] == r],       # ONLY this person's private facts
+                     "key_features": C.STUDY.get("role_key_features", {}).get(r, []),
+                     # brief check: the right answer is sent only once the person has answered
+                     "quiz": [{"id": q["id"], "q": q["q"], "options": q["options"],
+                               **({"answer": q["answer"], "why": q["why"]} if q["id"] in R.get("quiz", {}) else {})} for q in C.quiz_for(r)],
+                     "post_study": dict(zip(("about", "agree", "open"), C.post_study_items(T["cond"]))),
+                     "can_edit": R["step"].startswith("wait") and not T["pending"],
                      "timer": {"start": R.get("step_at"), "server_now": now()},
                      "items": items, "recall_items": [{"id": x["id"], "text": x["text"]} for x in rules.recall_items(T, r)] if R["step"] == "survey" else []}
         return v
@@ -1008,7 +1078,14 @@ class Game:
                          **{f"pre_{k}": (R["pre"].get(k, "") if R else "") for k, _ in C.PRE},
                          **{f"post_{k}": (R["sv"].get(k, "") if R else "") for k, _ in C.POST_COMMON + C.POST_AI},
                          "post_leak": R["sv"].get("leak", "") if R else "", "recall": " ".join(R["recall"]) if R else "",
-                         "accepted": "" if not R or R["endorse"] is None else int(R["endorse"]), "finished": int(bool(R) and R["step"] == "done")})
+                         "accepted": "" if not R or R["endorse"] is None else int(R["endorse"]),
+                         "accept_reason": R["comment"] if R else "",
+                         **{f"quiz_{q['id']}_correct": (int(R["quiz"][q["id"]]["correct"]) if R and q["id"] in R.get("quiz", {}) else "")
+                            for q in C.quiz_all()},
+                         **{f"quiz_{q['id']}_ms": (R["quiz"][q["id"]]["ms"] if R and q["id"] in R.get("quiz", {}) else "")
+                            for q in C.quiz_all()},
+                         **{f"ps_{k}": (R.get("ps", {}).get(k, "") if R else "") for k in C.post_study_keys()},
+                         "finished": int(bool(R) and R["step"] == "done")})
         return rows
 
 
