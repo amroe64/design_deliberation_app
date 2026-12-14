@@ -42,7 +42,7 @@ can't reach the laptop. The window shows your laptop's address. Keep that window
    reaching laptops. Ask VT IT, or use a different host.
 2. **Test the AI.** Admin > AI status > Test the AI. It needs the VT network or VT VPN.
 3. **Practice run.** Admin > add 100 simulated students > form teams > Auto-simulate. Then reset.
-4. **Set the session.** Admin > Setup: class code, 2 rounds, deliberation types. Round 2 is 3 minutes.
+4. **Set the session.** Admin > Setup: class code, 2 rounds, deliberation types. Round 2 and later default to 3 minutes. To use a different time (for example the 5 minutes from the Dec 13 rehearsal), change **Later rounds** under Step timers and click **Save timers** before the round starts.
 5. **Keep the laptop awake and plugged in.** Settings > System > Power: set screen and sleep to
    Never while plugged in. Turn off automatic Windows updates restarts for that day.
 6. **Data.** After class: Admin > Saved sessions > Save as a folder, then copy `team_session\data\`

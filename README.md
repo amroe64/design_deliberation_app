@@ -53,7 +53,7 @@ Teams are given types in rotation when teams are formed. Admin > Setup chooses w
    and their data stays out of the `consenting_only` exports.
 3. Reads their role card (5 min) and answers short check questions. "I'm ready" unlocks only after
    the questions are answered.
-4. Round 1 (6 min) and Round 2 (3 min): picks features and writes a reason (at least 10 characters).
+4. Round 1 (6 min) and Round 2 (3 min by default, editable; see section 6): picks features and writes a reason (at least 10 characters).
    They can edit their post until the round closes.
 5. Final decision (1 min): agrees or disagrees with the team's decision, with a reason.
 6. Survey (4 min), including the post-study questions.
@@ -122,7 +122,7 @@ Find the laptop address: Windows `ipconfig` (IPv4 Address), Mac `ipconfig getifa
 
 | Key | Current value | Meaning |
 |---|---|---|
-| `timers` | card 5, round1 6, round 3, final 1, survey 4 (minutes) | `round` is Round 2 and later. |
+| `timers` | card 5, round1 6, round 3, final 1, survey 4 (minutes) | `round` is Round 2 and later. All of these can also be changed for one session in Admin > Setup > Step timers, before or during class. **Later rounds** sets one time for Round 2 and every round after it; **Save timers** applies it right away, even after teams are formed. Timers remind students but never cut them off. |
 | `reason_min_chars` | 10 | Shortest reason a student can send. |
 | `show_incentive_message` | `false` | Incentive line stays off (no team is scored or rewarded during the session). |
 | `summary_view` | `board` | Summary-only teams get the summary board with each recap. |
@@ -221,7 +221,7 @@ with real data.
 ## 11. Changes since the Dec 10 pilot
 
 - Study settings moved into `config/study.json` (timers, reason length, incentive, summary view,
-  role key features, brief questions, post-study survey). Round 2 is 3 minutes.
+  role key features, brief questions, post-study survey). Round 2 and later default to 3 minutes and can be changed in Admin > Setup > Step timers before each round starts.
 - Brief check questions before "I'm ready", with feedback on wrong answers.
 - Students can edit their post until the round closes; versions are kept and an "edited" mark shows.
 - Summary-only teams get a summary board (support and concerns per feature) with each recap.
