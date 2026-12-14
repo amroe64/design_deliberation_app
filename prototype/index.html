@@ -1151,6 +1151,39 @@
   #app.anim-in .hm-cell{animation:fadeUp .35s both}
   @media (max-width:520px){ .hm{font-size:12px} .hm-cell{padding:5px 6px} .hm-cell small{display:none} }
   @media (prefers-reduced-motion:reduce){ #app.anim-in .fn-bar i,#app.anim-in .hm-cell{animation:none !important} }
+  /* ---- pilot fixes (Dec 10): role highlights, result notes, brief check, edit, summary board ---- */
+  .ic-shield{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l7%203v5c0%205-3%208-7%2010-4-2-7-5-7-10V6z%22%2F%3E%3C%2Fsvg%3E")}
+  .ic-tool{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%202v3M12%2019v3M2%2012h3M19%2012h3M4.9%204.9l2.1%202.1M17%2017l2.1%202.1M4.9%2019.1L7%2017M17%207l2.1-2.1%22%2F%3E%3C%2Fsvg%3E")}
+  .ic-hand{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2013V5a1.5%201.5%200%200%201%203%200v6M11%2011V4a1.5%201.5%200%200%201%203%200v7M14%2011V6a1.5%201.5%200%200%201%203%200v7c0%204-3%208-7%208-3%200-5-2-6-4l-2-4a1.5%201.5%200%200%201%202.5-1.5L8%2013%22%2F%3E%3C%2Fsvg%3E")}
+  .ic-edit{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020h4L19%209l-4-4L4%2016z%22%2F%3E%3C%2Fsvg%3E")}
+  .incentive{display:flex;gap:8px;align-items:center;background:#E8F1EE;border:1px solid #C9DED6;color:#255E4B;border-radius:var(--r);padding:9px 12px;font-size:13.5px;font-weight:600;margin:0 0 10px}
+  tr.keyrow td:first-child{box-shadow:inset 4px 0 0 var(--rc)}
+  label.pick.keyrow{box-shadow:inset 4px 0 0 var(--rc)}
+  .keytag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc);border:1px solid var(--rc);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+  .fname{display:flex;gap:8px;align-items:flex-start}
+  .fimg{width:28px;height:28px;border-radius:7px;background:#EFF1F5;display:inline-flex;align-items:center;justify-content:center;color:#5b6170;flex:none;overflow:hidden}
+  .fimg img{width:100%;height:100%;object-fit:cover}.fimg .ic{margin:0;width:16px;height:16px}
+  .meaning{font-size:13px;margin-top:6px;font-weight:600}
+  .fbars{margin-top:6px;display:grid;gap:5px}
+  .fbar{display:grid;grid-template-columns:minmax(96px,36%) 1fr 52px;gap:8px;align-items:center;font-size:12px;color:#5b6170}
+  .fbar .trk{height:9px;background:#E6E8EF;border-radius:5px;overflow:hidden}.fbar .trk i{display:block;height:100%;background:var(--rc,#255E4B);min-width:2px}
+  .fbar b{text-align:right;color:var(--ink)}
+  .fbars .unit{font-size:11.5px;color:#8b91a0}
+  .quiz .opt button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+  .quiz .opt button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+  .quiz .opt button:disabled{opacity:1;cursor:default}
+  .editbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .edited{font-size:11.5px;color:#8b91a0;margin-left:4px}
+  .board{display:grid;gap:10px;margin-top:6px}
+  .bgroup h4{margin:0 0 5px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#5b6170;display:flex;align-items:center}
+  .brow{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid var(--line);margin-bottom:5px}
+  .brow.in{border-color:#255E4B;background:#F1F7F4}
+  .brow .bn{font-size:13px;font-weight:600}.brow .bd{font-size:11.5px;font-weight:700;color:#255E4B;white-space:nowrap}
+  .brow .bd.out{color:#8b91a0;font-weight:600}
+  .brow .bw{grid-column:1/-1;font-size:12px;color:#5b6170;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .rchip{display:inline-block;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:600;color:#fff;background:var(--rc);margin-left:3px}
+  .ps-text{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+  .need{font-size:12.5px;color:var(--bad);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -1232,6 +1265,25 @@ const COND_KEYS = Object.keys(COND);
 const PRE = [['ai_att','AI tools usually help teams make better decisions.'],['exp','I have worked on product design before.']];
 const POST_COMMON = [['sat','I am satisfied with how the discussion went.'],['heard','I felt heard by my team.'],['fair','The process was fair.'],['quality','Our final design is a good one.']];
 const POST_AI = [['trust','I trusted the Mediator.'],['useful','The Mediator was useful.'],['rep','The Mediator represented my view fairly.']];
+/* ---------------- STUDY SETTINGS (pilot fixes, Dec 10) ----------------
+   A copy of team_session/config/study.json. Change both when you edit one. */
+const STUDY = {"timers": {"on": true, "card": 5, "round1": 6, "round": 3, "final": 1, "survey": 4}, "reason_min_chars": 10, "show_incentive_message": false, "incentive_text": "The top 3 teams by design quality win a gift card.", "summary_view": "board", "feature_types": {"Durability": ["F01", "F03", "F04", "F11"], "Manufacturing": ["F02", "F06", "F10", "F12"], "Usability": ["F05", "F07", "F08", "F09"]}, "role_key_features": {"ME": ["F01", "F03", "F04", "F11"], "MF": ["F02", "F06", "F10", "F12"], "HF": ["F05", "F07", "F08", "F09"]}, "feature_images": {}, "fact_notes": {"ME1": {"meaning": "What this means: without the seal, 4 in 10 broke after a spill. With it, none did.", "bars": [["Without seal", 4, 10], ["With seal", 0, 10]], "unit": "failed after a spill"}, "ME2": {"meaning": "What this means: the ordinary mount drifted in most units. The matched mount almost never did.", "bars": [["Ordinary mount", 6, 10], ["Matched mount", 1, 10]], "unit": "drifted more than 5 mmHg"}, "ME3": {"meaning": "What this means: the standard case held up as well as the reinforced one.", "bars": [["Standard case", 0, 10], ["Reinforced case", 0, 10]], "unit": "cracked or stopped working"}, "MF1": {"meaning": "What this means: multi-board units needed rework far more often than single-board units.", "bars": [["Multi-board", 9, 50], ["Single-board", 1, 50]], "unit": "needed rework"}, "MF2": {"meaning": "What this means: pre-calibrated modules were faster and none failed the accuracy check.", "bars": [["Hand calibration", 3, 60], ["Pre-calibrated", 0, 60]], "unit": "failed the accuracy check"}, "MF3": {"meaning": "What this means: the current supplier is reliable and has room to make more.", "bars": [["On-time orders", 24, 24], ["Spare capacity (%)", 40, 100]], "unit": "current supplier"}, "HF1": {"meaning": "What this means: with printed steps, over half put the cuff on wrong. With the voice, few did.", "bars": [["Printed only", 11, 20], ["Voice guidance", 3, 20]], "unit": "put the cuff on wrong"}, "HF2": {"meaning": "What this means: the multi-step menu stopped many older users. One button almost never did.", "bars": [["Multi-step menu", 8, 20], ["One button", 1, 20]], "unit": "needed help"}, "HF3": {"meaning": "What this means: the two standard sizes fit almost everyone.", "bars": [["Fit standard sizes", 59, 60], ["Needed large", 1, 60]], "unit": "people tested"}}, "comprehension": {"shared": [{"id": "q_budget", "q": "What is the most your team can spend?", "options": ["$45", "$57", "$63", "There is no limit"], "answer": "$57", "why": "The team can spend at most $57 on all the features together."}, {"id": "q_table", "q": "Is every value in the shared table correct?", "options": ["Yes, all of them", "No, some may be wrong"], "answer": "No, some may be wrong", "why": "Some values in the shared table may be wrong. Test results like yours help show which."}], "ME": [{"id": "q_me", "q": "In your splash test, how many of the 10 prototypes WITH the seal had problems?", "options": ["0", "4", "6", "10"], "answer": "0", "why": "None of the 10 sealed prototypes had problems. 4 of the 10 without the seal did."}], "MF": [{"id": "q_mf", "q": "In your trial build, which layout needed less rework?", "options": ["Multi-board", "Single-board", "They were the same"], "answer": "Single-board", "why": "1 of 50 single-board units needed rework, compared with 9 of 50 multi-board units."}], "HF": [{"id": "q_hf", "q": "With printed instructions only, how many of 20 older adults put the cuff on wrong?", "options": ["3", "8", "11", "20"], "answer": "11", "why": "11 of 20 put the cuff on wrong with printed steps. With voice guidance, 3 of 20 did."}]}, "post_study": {"about_you": [{"id": "year", "q": "What year are you in?", "options": ["First year", "Second year", "Third year", "Fourth year", "Fifth year or more", "Graduate student"]}, {"id": "major", "q": "What is your major?", "type": "text"}, {"id": "projects", "q": "How many design team projects have you done before?", "options": ["0", "1-2", "3-5", "6+"]}, {"id": "ai_use", "q": "How often do you use AI tools?", "options": ["Never", "Monthly", "Weekly", "Daily"]}, {"id": "knew", "q": "Did you know your teammates before today?", "options": ["Yes", "No"]}], "agree": [{"id": "summary_helped", "q": "The summary helped my team make a decision.", "conditions": ["summary_only"]}, {"id": "mediator_helped", "q": "The mediator helped my team share important information.", "conditions": ["caucus", "facilitated", "summary_only"]}, {"id": "concerns_heard", "q": "I felt my concerns were heard."}, {"id": "satisfied_design", "q": "I am satisfied with my team's final design."}], "open": {"id": "confusing", "q": "What, if anything, was confusing?"}}};
+const REASON_MIN = STUDY.reason_min_chars || 10;
+const FEATURE_TYPES = STUDY.feature_types || {};
+FEATURES.forEach(f => { f.type = Object.keys(FEATURE_TYPES).find(t => FEATURE_TYPES[t].includes(f.id)) || ''; });
+FACTS.forEach(fc => Object.assign(fc, (STUDY.fact_notes || {})[fc.id] || {}));
+const IMG_BASE = 'assets/features/';
+const INCENTIVE = STUDY.show_incentive_message ? STUDY.incentive_text : null;
+const quizFor = r => [...((STUDY.comprehension || {}).shared || []), ...((STUDY.comprehension || {})[r] || [])];
+function postStudy(cond){
+  const P = STUDY.post_study || {};
+  return {about:P.about_you || [], agree:(P.agree || []).filter(q => !q.conditions || q.conditions.includes(cond)), open:P.open || null};
+}
+function postStudyDone(R, cond){
+  const ps = postStudy(cond);
+  return ps.about.every(q => String(R.ps[q.id] ?? '').trim()) && ps.agree.every(q => R.ps[q.id]);
+}
+const reasonOK = t => (t || '').trim().length >= REASON_MIN;
 const ANIMALS = ['Otter','Heron','Lynx','Falcon','Badger','Koala','Panda','Moose','Gecko','Bison','Raven','Tiger','Walrus','Bobcat','Puffin','Marten','Ibex','Crane'];
 
 /* Sample replies for simulated students */
@@ -1483,11 +1535,19 @@ function neutralRecap(T, round){
   });
   return t.trim();
 }
+/* Pilot fix 4: the round summary as rows grouped by feature type. Same rule as rules.summary_board on the server:
+   a pick counts as support; naming a feature in the message without picking it counts as a concern. */
+function summaryBoard(T, n){
+  const ms = posts(T, n), design = majoritySet(T, n);
+  return {round:n, design, groups:Object.keys(FEATURE_TYPES).map(type => ({type, features:FEATURE_TYPES[type].map(id => ({id, in_design:design.includes(id),
+    support:ms.filter(m => m.set.includes(id)).map(m => m.who),
+    concern:ms.filter(m => !m.set.includes(id) && findFeatures(m.text).includes(id)).map(m => m.who)}))}))};
+}
 /* Majority vote (2 of 3) over last-round picks. */
-function majoritySet(T){
+function majoritySet(T, n){
   /* Over budget: drop the item with the fewest votes first, then the most expensive, then by id.
      Same as domain.majority_bundle in the simulation. */
-  const last = posts(T, S.settings.rounds), votes = {}, need = Math.min(2, activeRoles(T).length);
+  const last = posts(T, n || S.settings.rounds), votes = {}, need = Math.min(2, activeRoles(T).length);
   last.forEach(m => m.set.forEach(id => votes[id] = (votes[id]||0) + 1));
   let set = sortIds(Object.keys(votes).filter(id => votes[id] >= need));
   while (set.length && cost(set) > BUDGET){
@@ -1507,7 +1567,7 @@ const ARCH_BLOCK = new Set(['formsure','form','startfresh','practice','addbots',
 function freshState(){ /* showGuide set on admin login below */
   return {view:'join', me:null, viewSeat:null, tab:'brief', lastStep:null,
     seats:{}, teams:{}, nextSeat:1, nextTeam:1, lobbyOpen:true, sessionStart:null, watchPid:null, watchMode:'screen', wf:{cond:'', kind:'', team:'', q:''}, watchTab:null, wLastStep:null, clockAcc:0, clockAt:null, clockRate:0,
-    settings:{classCode:'SD26', conds:[...COND_KEYS], rounds:2, threshold:60, fallback:['caucus','facilitated','unmediated'], timers:{on:true, card:5, round1:6, round:5, final:1, survey:4}},
+    settings:{classCode:'SD26', conds:[...COND_KEYS], rounds:2, threshold:60, fallback:['caucus','facilitated','unmediated'], timers:{...STUDY.timers}},
     paused:false, pauseAt:null, broadcast:'', helps:[], stats:{calls:0, lat:[], queue:0, timeouts:0},
     adminTab:'live', fq:'', fteam:'', fnobots:false, fpause:false, fkinds:['msg','rate','acc','sv'], hideCond:false, consentOnly:true, flash:'', showCopy:null,
     joinCode:'', joinErr:'', pinErr:'', seenStart:{}, events:[], botBatches:[], personPid:null, peopleQ:'', sessionId:'S-' + new Date().toISOString().slice(0,10) + '-' + Math.random().toString(36).slice(2,6).toUpperCase(), usedPids:new Set()};
@@ -1586,7 +1646,7 @@ function newTeam(cond, seatIds, flags){
     const sid = seatIds[i];
     if (!sid){ roles[r] = null; return; }
     roles[r] = {seat:sid, pseudo:names[i], step:'card', picks:[], text:'', comment:'', endorse:null, waitSince:null,
-      chk:{}, pre:{}, sv:{}, recall:[], ratings:{}, rdraft:{}, paste:false, tapped:[]};
+      chk:{}, pre:{}, sv:{}, recall:[], ratings:{}, rdraft:{}, paste:false, tapped:[], quiz:{}, ps:{}, editing:false, editPicks:[], editText:'', cardSince:Date.now()};
     Object.assign(S.seats[sid], {team:id, role:r});
   });
   const T = {id, cond, roles, log:[], drafts:[], pending:false, final:null, start:Date.now(), clockStart:clockNow(), clockEnd:null, seen:{}, ...flags};
@@ -1628,6 +1688,16 @@ function submitPost(T, r, n, text, picks, closedBy){
   if (activeRoles(T).every(k => T.roles[k].step === 'wait' + n)) closeRound(T, n);
   return ev;
 }
+const canEdit = (T, R) => R.step.startsWith('wait') && !T.pending && T.roles && activeRoles(T).some(k => T.roles[k].step.startsWith('post'));
+function editPost(T, r, n, text, picks){
+  const R = T.roles[r], e = [...T.log].reverse().find(x => x.kind === 'message' && x.who === r && x.round === n);
+  if (!e || R.step !== 'wait' + n || !canEdit(T, R) || !reasonOK(text) || cost(picks) > BUDGET) return false;
+  e.versions = e.versions || [{ts:e.ts, text:e.text, set:e.set}];
+  e.text = text; e.set = sortIds(picks); e.facts_tagged = factTags(text); e.edited = true; e.versions.push({ts:Date.now(), text:e.text, set:e.set});
+  R.picks = [...e.set];
+  track(seatByRole(T, r), 'edit', {log_id:e.id, round:n, text:e.text, set:e.set, version:e.versions.length});
+  return true;
+}
 function aiCall(T, fn){
   if (!COND[T.cond].mediator){ fn(); render(); return; }
   T.pending = true; S.stats.queue++; S.stats.calls++; S.stats.peakFlight = Math.max(S.stats.peakFlight || 0, S.stats.queue);
@@ -1652,7 +1722,7 @@ function closeRound(T, n){
       if (!last) logEv(T, {round:n+1, who:'Mediator', kind:'question', text:facilitatorQuestion(T, n+1), set:null});
       else { const d = synthesize(T, 'facilitated'); T.final = d.set; logEv(T, {round:n, who:'Mediator', kind:'draft', text:d.text, set:d.set, version:'Team decision', based_on:by}); }
     } else if (c === 'summary_only'){
-      logEv(T, {round:n, who:'Mediator', kind:'recap', text:neutralRecap(T, n), set:null, version:`Recap ${n}`, based_on:by});
+      logEv(T, {round:n, who:'Mediator', kind:'recap', text:neutralRecap(T, n), set:null, version:`Recap ${n}`, based_on:by, board:summaryBoard(T, n)});
     }
     if (last && COND[c].final === 'majority') T.final = majoritySet(T);
     if (last) logEv(T, {round:'end', who:COND[c].final === 'majority' ? 'Majority vote' : 'Mediator', kind:'final', text:'Final team decision', set:T.final});
@@ -1661,8 +1731,8 @@ function closeRound(T, n){
   });
 }
 function endorse(T, r, yes, comment){
-  const R = T.roles[r]; R.endorse = yes; R.step = 'survey';
-  logEv(T, {round:'end', who:r, kind:'endorse', accepted:yes, text:(yes ? 'Accepts' : 'Does not accept') + (comment ? ': ' + comment : ''), set:null});
+  const R = T.roles[r]; if (!reasonOK(comment)) return false; R.endorse = yes; R.accept_reason = comment; R.step = 'survey';
+  logEv(T, {round:'end', who:r, kind:'endorse', accepted:yes, reason:comment, text:(yes ? 'Accepts' : 'Does not accept') + (comment ? ': ' + comment : ''), set:null});
 }
 function rateCard(T, r, msgId, v){
   const R = T.roles[r]; R.ratings[msgId] = v;
@@ -1670,7 +1740,7 @@ function rateCard(T, r, msgId, v){
 }
 function submitSurvey(T, r){
   const R = T.roles[r]; R.step = 'done';
-  logEv(T, {round:'end', who:r, kind:'survey', text:'Post-survey submitted', answers:{...R.sv}, recall:[...R.recall], set:null});
+  logEv(T, {round:'end', who:r, kind:'survey', text:'Post-survey submitted', answers:{...R.sv}, post_study:{...R.ps}, recall:[...R.recall], set:null});
 }
 function markSeen(T, msgId, r){
   T.seen[msgId] = T.seen[msgId] || [];
@@ -1785,6 +1855,9 @@ function botAct(T, r){
     R.chk = {role:wrongRole ? pick1(ROLE_KEYS.filter(k => k !== r)) : r, see:wrongSee ? 'yes' : 'no'}; R.pre = {ai_att:rnd(2,5), exp:rnd(1,4)};
     logEv(T, {round:0, who:r, kind:'check', text:`Brief check: role ${wrongRole ? 'wrong' : 'correct'}, privacy ${wrongSee ? 'wrong' : 'correct'}`, set:null});
     logEv(T, {round:0, who:r, kind:'pre', answers:{...R.pre}, text:'Pre-survey', set:null});
+    quizFor(r).forEach(q => { const ok = Math.random() < .85, v = ok ? q.answer : pick1(q.options.filter(o => o !== q.answer));
+      R.quiz[q.id] = {value:v, correct:ok, ms:rnd(4000, 20000)}; track(seatByRole(T, r), 'answer', {block:'comprehension', item:q.id, value:v, correct:ok, first_try_correct:ok}); });
+    logEv(T, {round:0, who:r, kind:'comprehension', answers:Object.fromEntries(Object.entries(R.quiz).map(([k, a]) => [k, a.correct])), text:'Brief questions', set:null});
     ready(T, r); return;
   }
   if (R.step.startsWith('post')){
@@ -1801,6 +1874,7 @@ function botAct(T, r){
       if (draft && draft.set && Math.random() < ({engaged:.35, minimal:.8, anchored:.6}[sim.persona] || .5)) picks = [...draft.set];
       text = laterMsgSim(T, r, picks, draft ? draft.set : null);
     }
+    if (!reasonOK(text)) text = (text + ' these look best to me').trim();
     R.picks = [...picks]; sim.last_picks = [...picks];
     submitPost(T, r, n, text, picks); return;
   }
@@ -1808,13 +1882,16 @@ function botAct(T, r){
     const mine = new Set(bestPick(believedVals(T, r))), fin = new Set(T.final || []);
     const inter = [...mine].filter(x => fin.has(x)).length, uni = new Set([...mine, ...fin]).size, ov = inter / Math.max(1, uni);
     const yes = Math.random() < (ov >= .6 ? .92 : ov >= .35 ? .6 : .3);
-    const why = !yes && sim.persona !== 'minimal' && Math.random() < .6 ? pick1(['it leaves out stuff my tests showed matters', 'we ignored the seal data', 'i still think the table was off on a few']) : '';
+    const why = yes ? pick1(['it covers the main things we found', 'close enough to what i wanted', 'fits the budget and makes sense']) : pick1(['it leaves out stuff my tests showed matters', 'we ignored the seal data', 'i still think the table was off on a few']);
     endorse(T, r, yes, why); return;
   }
   if (R.step === 'survey'){
     const [lo, hi] = P.sat;
     [...POST_COMMON, ...(COND[T.cond].mediator ? POST_AI : [])].forEach(([k]) => R.sv[k] = Math.max(1, Math.min(5, rnd(lo, hi) + pick1([-1, 0, 0, 1]))));
     R.sv.leak = Math.random() < .85 ? 'No' : pick1(['A little', 'A little', 'A lot']);
+    const ps = postStudy(T.cond);
+    ps.about.forEach(q => R.ps[q.id] = q.options ? pick1(q.options) : pick1(['Industrial and Systems Engineering', 'ISE', 'Industrial Engineering']));
+    ps.agree.forEach(q => R.ps[q.id] = Math.max(1, Math.min(5, rnd(lo, hi) + pick1([-1, 0, 0, 1]))));
     R.recall = recallItems(T, r).filter(x => { const fc = FACTS.find(f => f.id === x.id); let p = x.decoy ? .1 : (fc && fc.f in sim.heard ? .85 : .3); if (sim.persona === 'minimal') p *= .6; return Math.random() < p; }).map(x => x.id);
     submitSurvey(T, r);
   }
@@ -1984,8 +2061,8 @@ function todo(T, R){
     if (c === 'facilitated') return `Answer the Mediator's question and update your picks (round ${n}).`;
     return `Post your message for round ${n} and update your picks.`;
   }
-  if (s.startsWith('wait')) return T.pending ? 'The Mediator is writing. Please wait.' : "Waiting for your teammates. Please don't talk out loud.";
-  if (s === 'final') return "Read the team's final decision and say if you accept it.";
+  if (s.startsWith('wait')) return T.pending ? 'The Mediator is writing. Please wait.' : "Waiting on teammates. You can still edit your answer. Please don't talk out loud.";
+  if (s === 'final') return "Read the team's final decision, give a reason, and say if you accept it.";
   if (s === 'survey') return 'Answer the short survey on your own.';
   return 'All done. Thank you!';
 }
@@ -2001,10 +2078,37 @@ function phaseBar(T, r, R){
     ${S.broadcast ? `<div class="banner bc"><i class="ic ic-mega"></i>${esc(S.broadcast)}</div>` : ''}
   </div>`;
 }
-function sharedTable(){
+/* Pilot fix 1c: a picture per feature (STUDY.feature_images), else a line icon for its type */
+const TYPE_ICON = {Durability:'shield', Manufacturing:'tool', Usability:'hand'};
+function featImg(f){
+  const src = (STUDY.feature_images || {})[f.id];
+  return `<span class="fimg">${src ? `<img src="${IMG_BASE}${esc(src)}" alt="">` : `<i class="ic ic-${TYPE_ICON[f.type] || 'list'}"></i>`}</span>`;
+}
+/* Pilot fix 1a: features that matter to this person's role get a colored edge and a tag */
+const keyFeatures = r => (STUDY.role_key_features || {})[r] || [];
+function keyTag(on){ return on ? '<span class="keytag">Key for your role</span>' : ''; }
+function sharedTable(keys, rc){
+  keys = keys || [];
   return `<table><thead><tr><th>ID</th><th>Feature</th><th class="num">Price</th><th class="num">Table value</th></tr></thead><tbody>
-  ${FEATURES.map(f => `<tr><td class="fid">${f.id}</td><td>${f.name}<div class="small muted">${f.plain}</div></td><td class="num">$${f.price}</td><td class="num">${f.shared}</td></tr>`).join('')}
+  ${FEATURES.map(f => { const k = keys.includes(f.id); return `<tr class="${k ? 'keyrow' : ''}" ${k ? `style="--rc:${rc}"` : ''}><td class="fid">${f.id}</td><td><div class="fname">${featImg(f)}<div>${f.name}${keyTag(k)}<div class="small muted">${f.plain}</div></div></div></td><td class="num">$${f.price}</td><td class="num">${f.shared}</td></tr>`; }).join('')}
   </tbody></table>`;
+}
+/* Pilot fix 1b: "what this means" and a small bar chart under each test result */
+function factBars(fc){
+  if (!fc.bars || !fc.bars.length) return '';
+  return `<div class="fbars">${fc.bars.map(([lab, n, of]) => `<div class="fbar"><span>${esc(lab)}</span><span class="trk"><i style="width:${of ? Math.round(n / of * 100) : 0}%"></i></span><b>${n} of ${of}</b></div>`).join('')}
+    ${fc.unit ? `<div class="unit">Bars show: ${esc(fc.unit)}</div>` : ''}</div>`;
+}
+/* Pilot fix 6b: display-only incentive line (off unless STUDY turns it on) */
+function incentive(){ return INCENTIVE ? `<div class="incentive"><i class="ic ic-flag"></i>${esc(INCENTIVE)}</div>` : ''; }
+/* Pilot fix 4: the round summary as rows grouped by feature type */
+function boardHTML(b){
+  const who = rs => rs.length ? rs.map(r => `<span class="rchip" style="--rc:${ROLES[r].color}">${ROLES[r].short}</span>`).join('') : '<span>no one</span>';
+  return `<div class="board"><div class="small muted">In the design now: features at least 2 of 3 picked this round (${b.design.length ? '$' + cost(b.design) + ' of $' + BUDGET : 'none yet'}).</div>
+    ${b.groups.map(g => `<div class="bgroup"><h4><i class="ic ic-${TYPE_ICON[g.type] || 'list'}"></i>${esc(g.type)}</h4>
+      ${g.features.map(x => `<div class="brow ${x.in_design ? 'in' : ''}"><div class="bn"><span class="fid">${x.id}</span> ${esc(F(x.id).name)}</div>
+        <div class="bd ${x.in_design ? '' : 'out'}">${x.in_design ? '<i class="ic ic-check"></i>In the design' : 'Not in the design'}</div>
+        <div class="bw"><span>Supports: ${who(x.support)}</span><span>Concerns: ${who(x.concern)}</span></div></div>`).join('')}</div>`).join('')}</div>`;
 }
 function likert(group, key, val){
   return `<div class="lik">${[1,2,3,4,5].map(v => `<button data-act="lik" data-g="${group}" data-k="${key}" data-v="${v}" class="${val === v ? 'on' : ''}" aria-label="${v}">${v}</button>`).join('')}</div>
@@ -2012,39 +2116,44 @@ function likert(group, key, val){
 }
 function briefPanel(T, r, R){
   const RO = ROLES[r], canInsert = R.step.startsWith('post');
-  let h = `<div class="card"><div class="ptitle">My role brief</div>
+  const keys = keyFeatures(r);
+  let h = `${incentive()}<div class="card"><div class="ptitle">My role brief</div>
     <h2>${RO.name}</h2><p class="muted">${RO.goal}</p>
     <h3>The task</h3>
     <p>Your team is choosing features for a <b>low-cost home blood-pressure and blood-oxygen monitor</b>. There are 12 possible features. <b>The team can spend at most $${BUDGET}.</b> All 12 would cost $126. Pick the set with the <b>most total value</b> at $${BUDGET} or less.</p>
     <p class="small muted">Value is in benefit points. More points means more good for the people who use the monitor.</p>
     <h3>Your role</h3><p>${RO.intro}</p></div>
-  <div class="card"><h3 style="margin-top:0">Shared table</h3><p class="small muted">All three teammates see this same table. Some values in it may be wrong.</p>${sharedTable()}</div>
+  <div class="card"><h3 style="margin-top:0">Shared table</h3><p class="small muted">All three teammates see this same table. Some values in it may be wrong.${keys.length ? ' Rows marked <b>Key for your role</b> are the ones your role knows most about.' : ''}</p>${sharedTable(keys, RO.color)}</div>
   <div class="card"><div class="private" style="--rc:${RO.color}">
     <span class="tag"><i class="ic ic-lock"></i>Only you can see this</span>
     <p class="small" style="margin-top:2px">Teammates cannot see your brief unless you tell them.</p>
-    ${factsOf(r).map(fc => `<div class="fact"><span class="fx">${fc.id}</span><div><b>${fc.f} ${F(fc.f).name}:</b> ${fc.raw}</div>
+    ${factsOf(r).map(fc => `<div class="fact"><span class="fx">${fc.id}</span><div style="flex:1"><b>${fc.f} ${F(fc.f).name}:</b> ${fc.raw}
+      ${fc.meaning ? `<div class="meaning">${esc(fc.meaning)}</div>` : ''}${factBars(fc)}</div>
       </div>`).join('')}
     <p class="small" style="margin-bottom:0">Nobody else on your team ran these tests. What do your results mean for the table? That is for you to work out.</p>
   </div></div>`;
   if (R.step === 'card'){
-    const c = R.chk, okRole = c.role === r, okSee = c.see === 'no';
-    const done = c.role && c.see && PRE.every(([k]) => R.pre[k]);
-    h += `<div class="card"><h3 style="margin-top:0">Two quick questions</h3>
+    const c = R.chk, okRole = c.role === r, okSee = c.see === 'no', quiz = quizFor(r), qa = R.quiz;
+    const done = c.role && c.see && PRE.every(([k]) => R.pre[k]) && quiz.every(q => qa[q.id]);
+    h += `<div class="card"><h3 style="margin-top:0">Quick questions</h3>
       <div class="q"><b>1. What is your role?</b><div class="opt">${ROLE_KEYS.map(k => `<button data-act="chk" data-k="role" data-v="${k}" class="${c.role === k ? 'on' : ''}">${ROLES[k].short}</button>`).join('')}</div>
         ${c.role ? (okRole ? '<div class="good">Correct.</div>' : `<div class="fix">Not quite. You are the ${RO.name}.</div>`) : ''}</div>
       <div class="q"><b>2. Can your teammates see this brief?</b><div class="opt">${[['yes','Yes'],['no','No']].map(([v,l]) => `<button data-act="chk" data-k="see" data-v="${v}" class="${c.see === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         ${c.see ? (okSee ? '<div class="good">Correct. Only you can see it.</div>' : '<div class="fix">Not quite. Only you can see your brief. Teammates only learn it if you tell them.</div>') : ''}</div>
+      ${quiz.map((q, i) => { const a = qa[q.id];   /* Pilot fix 1d: one try; a wrong answer shows the right one and why */
+        return `<div class="q quiz"><b>${i + 3}. ${esc(q.q)}</b><div class="opt">${q.options.map(o => `<button data-act="quiz" data-id="${q.id}" data-v="${esc(o)}" ${a ? 'disabled' : ''} class="${a && o === q.answer ? 'right' : a && o === a.value ? 'wrong' : ''}">${esc(o)}</button>`).join('')}</div>
+        ${a ? (a.correct ? `<div class="good">Correct. ${esc(q.why || '')}</div>` : `<div class="fix">Not quite. The answer is ${esc(q.answer)}. ${esc(q.why || '')}</div>`) : ''}</div>`; }).join('')}
       <h3>Before you start (1 minute)</h3>
       ${PRE.map(([k, q]) => `<div class="q">${q}${likert('pre', k, R.pre[k])}</div>`).join('')}
       <button class="btn" data-act="ready" ${done && !S.paused ? '' : 'disabled'}>I'm ready</button></div>`;
   }
   return h;
 }
-function pickRows(me){
-  const c = cost(me.picks);
-  return FEATURES.map(f => { const on = me.picks.includes(f.id); const dim = !on && c + f.price > BUDGET;
-      return `<label class="pick ${dim ? 'dim' : ''}"><input type="checkbox" data-act="pick" data-id="${f.id}" ${on ? 'checked' : ''}>
-        <div><div class="nm"><span class="fid">${f.id}</span> ${f.name}</div><div class="ds">Table value ${f.shared}</div></div>
+function pickRows(me, r){
+  const c = cost(me.picks), keys = r ? keyFeatures(r) : [], rc = r ? ROLES[r].color : '';
+  return FEATURES.map(f => { const on = me.picks.includes(f.id); const dim = !on && c + f.price > BUDGET, k = keys.includes(f.id);
+      return `<label class="pick ${dim ? 'dim' : ''} ${k ? 'keyrow' : ''}" ${k ? `style="--rc:${rc}"` : ''}><input type="checkbox" data-act="pick" data-id="${f.id}" ${on ? 'checked' : ''}>
+        ${featImg(f)}<div><div class="nm"><span class="fid">${f.id}</span> ${f.name}${keyTag(k)}</div><div class="ds">Table value ${f.shared}</div></div>
         <div class="pr">$${f.price}</div></label>`; }).join('');
 }
 function countTxt(t){ const n = (t || '').length, m = MSG_MAX; return `${n} / ${m} characters${n >= m ? ' · limit reached' : m - n <= 40 ? ' · ' + (m - n) + ' left' : ''}`; }
@@ -2056,36 +2165,41 @@ function receipt(me, shared, text){
     <div class="pk-line"><i>–</i><span><b>Left out:</b> ${(typeof FEATURES !== 'undefined' ? FEATURES : CT.features).filter(f => !me.picks.includes(f.id)).map(f => f.id).join(' ') || 'nothing'}</span></div>
     <div class="pk-line ${t ? '' : 'miss'}"><i>${t ? '✓' : '!'}</i><span><b>Reasons:</b> ${t ? `${words} word${words === 1 ? '' : 's'} · "${esc(t.length > 60 ? t.slice(0, 60) + '…' : t)}"` : 'no message yet'}</span></div>`;
 }
-function sendHint(me, paused, text){
-  return paused ? 'Paused by the researcher.' : cost(me.picks) > BUDGET ? 'Your vote is over budget. Untick a feature.' : !(text || '').trim() ? 'Write your reasons to send.' : 'Both parts are sent together, in one go.';
+function sendHint(me, paused, text, edit){
+  const t = (text || '').trim();
+  return paused ? 'Paused by the researcher.' : cost(me.picks) > BUDGET ? 'Your vote is over budget. Untick a feature.' : !t ? 'Write your reasons to send.'
+    : t.length < REASON_MIN ? `Give a reason of at least ${REASON_MIN} characters.` : edit ? 'Your changes replace your earlier answer for this round.' : 'Both parts are sent together, in one go.';
 }
 /* opt: {shared, cond, round, rounds, paused, text} */
 function packet(me, o){
-  const fb = o.cond === 'caucus' && o.round > 1, c = cost(me.picks), over = c > BUDGET, hasPicks = me.picks.length && !over, hasText = !!(o.text || '').trim();
+  const fb = o.cond === 'caucus' && o.round > 1, c = cost(me.picks), over = c > BUDGET, hasPicks = me.picks.length && !over, hasText = reasonOK(o.text);
   const msgTitle = o.cond === 'caucus' && fb ? 'What should change, and why?' : o.cond === 'facilitated' ? "Your answer to the Mediator's question" : 'Why these, and why not the others?';
-  return `<div class="packet ${o.shared ? 'team' : 'priv'}">
+  return `${incentive()}<div class="packet ${o.shared ? 'team' : 'priv'}">
     <div class="pk-head"><div>${o.shared ? '<i class="ic ic-team"></i>Your submission to the team' : '<i class="ic ic-lock"></i>Your private submission to the Mediator'}</div><span>Round ${o.round} of ${o.rounds}</span></div>
     <div class="pk-intro"><b>Your picks are your vote. In your message, explain <u>why you picked these</u> and <u>why you left the others out</u>, using what's in your brief.</b>${o.shared ? ' Teammates see both parts after all 3 send.' : ' Only the Mediator sees this.'}</div>
     <div class="pk-body">
       <div class="pk-step ${hasPicks ? 'ok' : ''}"><div class="pk-num">${hasPicks ? '✓' : '1'}</div>
         <div class="pk-title"><b>${fb ? 'Your preferred set' : 'Your vote'}</b><b class="${over ? 'over' : ''}" style="font-size:13.5px">$${c} of $${BUDGET}${over ? ' · over budget' : ''}</b></div>
         <p class="pk-sub">Tick the features you want, within the budget.</p>
-        <div class="bar ${over ? 'over' : ''}"><i style="width:${Math.min(100, c/BUDGET*100)}%"></i></div>${pickRows(me)}</div>
+        <div class="bar ${over ? 'over' : ''}"><i style="width:${Math.min(100, c/BUDGET*100)}%"></i></div>${pickRows(me, o.role)}</div>
       <div class="pk-step ${hasText ? 'ok' : ''}" id="pk-msgstep"><div class="pk-num">${hasText ? '✓' : '2'}</div>
         <div class="pk-title"><b>${msgTitle}</b></div>
-        <p class="pk-sub">${fb ? 'Say what you would add or drop from the draft, and why. Use your own findings if they help.' : `Say what makes your picks worth it, and what is wrong with the ones you skipped. Use your test results, in your own words. Keep it short: ${MSG_MAX} characters at most.`}</p>
+        <p class="pk-sub">${fb ? 'Say what you would add or drop from the draft, and why. Use your own findings if they help.' : `Say what makes your picks worth it, and what is wrong with the ones you skipped. Use your test results, in your own words. At least ${REASON_MIN} characters, ${MSG_MAX} at most.`}</p>
         <textarea id="composer" data-act="text" maxlength="${MSG_MAX}" placeholder="I picked … because … I left out … because …">${esc(o.text || '')}</textarea><div class="pk-count" id="pkcount">${countTxt(o.text)}</div></div>
     </div>
     <div class="pk-receipt" id="pkreceipt">${receipt(me, o.shared, o.text)}</div>
-    <div class="pk-send"><button class="btn" id="sendbtn" data-act="send" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>${o.shared ? 'Send vote + message to team' : 'Send vote + message to Mediator'}</button>
-      <p class="small muted" id="sendhint">${sendHint(me, o.paused, o.text)}</p></div></div>`;
+    <div class="pk-send">${o.edit
+      ? `<button class="btn" id="sendbtn" data-act="saveedit" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>Save changes</button>
+         <button class="btn ghost" data-act="canceledit">Keep my earlier answer</button>`
+      : `<button class="btn" id="sendbtn" data-act="send" data-n="${o.round}" ${(!hasText || over || o.paused) ? 'disabled' : ''}>${o.shared ? 'Send vote + message to team' : 'Send vote + message to Mediator'}</button>`}
+      <p class="small muted" id="sendhint">${sendHint(me, o.paused, o.text, o.edit)}</p></div></div>`;
 }
 /* update the parts of the card that depend on the text, without redrawing (keeps the keyboard open) */
-function packetLive(me, shared, paused, text){
+function packetLive(me, shared, paused, text, edit){
   const rc = document.getElementById('pkreceipt'), hn = document.getElementById('sendhint'), st = document.getElementById('pk-msgstep');
-  if (rc) rc.innerHTML = receipt(me, shared, text); if (hn) hn.textContent = sendHint(me, paused, text);
+  if (rc) rc.innerHTML = receipt(me, shared, text); if (hn) hn.textContent = sendHint(me, paused, text, edit);
   const ct = document.getElementById('pkcount'); if (ct){ ct.textContent = countTxt(text); const left = MSG_MAX - text.length; ct.className = 'pk-count' + (left <= 0 ? ' full' : left <= 40 ? ' near' : ''); }
-  if (st){ const ok = !!text.trim(); st.classList.toggle('ok', ok); st.querySelector('.pk-num').textContent = ok ? '✓' : '2'; }
+  if (st){ const ok = reasonOK(text); st.classList.toggle('ok', ok); st.querySelector('.pk-num').textContent = ok ? '✓' : '2'; }
 }
 function picker(R, label){
   const c = cost(R.picks), over = c > BUDGET;
@@ -2120,13 +2234,14 @@ function threadHTML(T, r){
   visibleItems(T, r).forEach(e => {
     if (e.kind === 'message'){
       const mine = e.who === r;
-      rows.push(`<div class="bub ${mine ? 'me' : 'mate'}" data-mid="${e.id}" ${mine ? '' : `style="--rc:${ROLES[e.who].color}"`}><div class="who">${mine ? 'You' : esc(roleLabel(T, e.who))} · round ${e.round}</div>${esc(e.text)}${e.set && e.set.length ? `<div class="sentset">Vote: ${e.set.map(x => `<span class="pk-chip" style="--pbg:#E6E8EF">${x}</span>`).join('')} $${cost(e.set)}</div>` : ''}</div>`);
+      rows.push(`<div class="bub ${mine ? 'me' : 'mate'}" data-mid="${e.id}" ${mine ? '' : `style="--rc:${ROLES[e.who].color}"`}><div class="who">${mine ? 'You' : esc(roleLabel(T, e.who))} · round ${e.round}${mine && e.edited ? '<span class="edited">· edited</span>' : ''}</div>${esc(e.text)}${e.set && e.set.length ? `<div class="sentset">Vote: ${e.set.map(x => `<span class="pk-chip" style="--pbg:#E6E8EF">${x}</span>`).join('')} $${cost(e.set)}</div>` : ''}</div>`);
     } else if (e.kind === 'question'){
       rows.push(`<div class="aicard" data-mid="${e.id}"><div class="ah"><span>Question · written by the Mediator (AI)</span><span>Round ${e.round}</span></div><div class="ab">${esc(e.text)}</div></div>`);
     } else if (e.kind === 'recap' || e.kind === 'draft'){
-      const title = e.kind === 'recap' ? 'Recap' : c === 'caucus' ? (e.version === 'Final' ? 'Final team decision' : 'Draft team decision') : 'Team decision';
+      const board = e.kind === 'recap' && e.board && STUDY.summary_view !== 'text';
+      const title = e.kind === 'recap' ? (board ? 'Round summary' : 'Recap') : c === 'caucus' ? (e.version === 'Final' ? 'Final team decision' : 'Draft team decision') : 'Team decision';
       rows.push(`<div class="aicard" data-mid="${e.id}"><div class="ah"><span>${title} · written by the Mediator (AI)</span><span>${esc(e.version || '')} · ${e.t}</span></div>
-        <div class="ab">${esc(e.text)}${e.set ? setBlock(e.set) : ''}</div>
+        <div class="ab">${board ? boardHTML(e.board) : esc(e.text) + (e.set ? setBlock(e.set) : '')}</div>
         <div class="based">Based on input from: ${esc(e.based_on)}. No one's words are quoted.</div>${rateRow(T, r, e)}</div>`);
     } else if (e.kind === 'final'){
       rows.push(`<div class="bub sys"><div class="who">Team decision · majority vote</div>These are the features at least 2 of 3 people picked in the last round.${setBlock(e.set)}</div>`);
@@ -2134,14 +2249,15 @@ function threadHTML(T, r){
   });
   return `<div class="thread">${rows.join('')}</div>`;
 }
-function waitingHTML(T, n){
+function waitingHTML(T, n, R){
   const done = activeRoles(T).filter(k => T.roles[k].step === 'wait' + n || roundOf(T.roles[k].step) > n || ['final','survey','done'].includes(T.roles[k].step));
   const last = n === S.settings.rounds, c = T.cond;
   const what = c === 'caucus' ? (last ? 'the final decision' : 'a draft') : c === 'facilitated' ? (last ? 'the team decision' : 'its next question') : 'a recap';
   return `<div class="card wait">
     ${T.pending ? `<h2>The Mediator is thinking</h2><div class="dots"><i></i><i></i><i></i></div><p class="muted">It is writing ${what}. This takes a few seconds.</p>`
-      : `<h2>Waiting for your teammates</h2><p class="muted">${c === 'caucus' ? 'The Mediator writes a draft once all three of you have sent your message.' : "Everyone sees the round's messages once all three of you have posted."}</p>
-         <div class="mates">${activeRoles(T).map(k => `<span class="mate ${done.includes(k) ? 'ok' : ''}">${done.includes(k) ? '✓ ' : ''}${ROLES[k].short}</span>`).join('')}</div>`}
+      : `<h2>Waiting on teammates</h2><p class="muted">${R && canEdit(T, R) ? 'You can still edit your answer until the round closes. ' : ''}${c === 'caucus' ? 'The Mediator writes a draft once all three of you have sent your message.' : "Everyone sees the round's messages once all three of you have posted."}</p>
+         <div class="mates">${activeRoles(T).map(k => `<span class="mate ${done.includes(k) ? 'ok' : ''}">${done.includes(k) ? '✓ ' : ''}${ROLES[k].short}</span>`).join('')}</div>
+         ${R && canEdit(T, R) ? `<div class="editbar"><button class="btn ghost" data-act="startedit" data-n="${n}"><i class="ic ic-edit"></i>Edit my answer</button></div>` : ''}`}
   </div>`;
 }
 function chatPanel(T, r, R){
@@ -2149,8 +2265,12 @@ function chatPanel(T, r, R){
   let h = `<div class="ptitle">${shared ? 'Team chat' : 'Mediator chat'}</div>
     <div class="chanhead ${shared ? 'team' : 'priv'}">${shared ? '<i class="ic ic-team"></i>Team — all 3 members see this' : '<i class="ic ic-lock"></i>Private — only you and the Mediator'}</div>
     <div class="card">${R.step === 'card' ? '<p class="muted">The chat opens after you read your brief.</p>' : threadHTML(T, r)}</div>`;
-  if (R.step.startsWith('wait')) h += waitingHTML(T, roundOf(R.step));
-  if (R.step.startsWith('post')) h += packet(R, {shared, cond:T.cond, round:roundOf(R.step), rounds:S.settings.rounds, paused:S.paused, text:R.text});
+  if (R.step.startsWith('wait')){
+    const n = roundOf(R.step);
+    if (R.editing && canEdit(T, R)) h += packet({...R, picks:R.editPicks}, {shared, cond:T.cond, round:n, rounds:S.settings.rounds, paused:S.paused, text:R.editText, edit:true, role:r});
+    else { R.editing = false; h += waitingHTML(T, n, R); }
+  }
+  if (R.step.startsWith('post')) h += packet(R, {shared, cond:T.cond, round:roundOf(R.step), rounds:S.settings.rounds, paused:S.paused, text:R.text, role:r});
   return h;
 }
 function guidePanel(T, r, R){
@@ -2160,19 +2280,26 @@ function guidePanel(T, r, R){
   if (R.step === 'final'){
     h += `<div class="card"><h2>Team decision</h2>${setBlock(T.final || [])}
       <h3>Can you accept this as the team's decision?</h3><p class="muted small">Your answer is private.</p>
-      <textarea data-act="comment" id="endorse-c" placeholder="Optional: why?">${esc(R.comment)}</textarea>
-      <div class="btns"><button class="btn" data-act="endorse" data-yes="1" ${S.paused ? 'disabled' : ''}>Yes, I accept</button><button class="btn ghost" data-act="endorse" data-yes="0" ${S.paused ? 'disabled' : ''}>No</button></div></div>`;
+      <textarea data-act="comment" id="endorse-c" placeholder="Why? At least ${REASON_MIN} characters.">${esc(R.comment)}</textarea>
+      <p class="small muted" id="endorse-hint">${reasonOK(R.comment) ? 'Thanks. Now choose yes or no.' : `Give a reason of at least ${REASON_MIN} characters, then choose.`}</p>
+      <div class="btns"><button class="btn endorse-b" data-act="endorse" data-yes="1" ${S.paused || !reasonOK(R.comment) ? 'disabled' : ''}>Yes, I accept</button><button class="btn ghost endorse-b" data-act="endorse" data-yes="0" ${S.paused || !reasonOK(R.comment) ? 'disabled' : ''}>No</button></div></div>`;
   }
   if (R.step === 'survey'){
     const items = [...POST_COMMON, ...(COND[c].mediator ? POST_AI : [])];
-    const complete = items.every(([k]) => R.sv[k]) && R.sv.leak;
+    const ps = postStudy(c), complete = items.every(([k]) => R.sv[k]) && R.sv.leak && postStudyDone(R, c);
     h += `<div class="card"><h2>Survey</h2><p class="muted small">On your own. About 2 minutes.</p>
       ${POST_COMMON.map(([k,q]) => `<div class="q">${q}${likert('sv', k, R.sv[k])}</div>`).join('')}
       <div class="q">Did you talk to a teammate outside the app?<div class="opt">${['No','A little','A lot'].map(v => `<button data-act="leak" data-v="${v}" class="${R.sv.leak === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       ${COND[c].mediator ? `<h3>About the Mediator</h3>${POST_AI.map(([k,q]) => `<div class="q">${q}${likert('sv', k, R.sv[k])}</div>`).join('')}` : ''}
       <h3>Which of these did a teammate raise?</h3><p class="small muted">Check all that apply. Some were never said.</p>
       ${recallItems(T, r).map(x => `<label class="pick"><input type="checkbox" data-act="recall" data-id="${x.id}" ${R.recall.includes(x.id) ? 'checked' : ''}><div>${esc(x.text)}</div></label>`).join('')}
-      <button class="btn" data-act="survey" ${complete && !S.paused ? '' : 'disabled'}>Submit survey</button></div>`;
+      ${ps.agree.length ? `<h3>How did it go?</h3><p class="small muted">1 = strongly disagree, 5 = strongly agree.</p>${ps.agree.map(q => `<div class="q">${esc(q.q)}${likert('ps', q.id, R.ps[q.id])}</div>`).join('')}` : ''}
+      <h3>About you</h3>
+      ${ps.about.map(q => `<div class="q">${esc(q.q)}${q.options ? `<div class="opt">${q.options.map(o => `<button data-act="ps" data-k="${q.id}" data-v="${esc(o)}" class="${R.ps[q.id] === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
+        : `<input type="text" class="ps-text" id="ps-${q.id}" data-act="pstext" data-k="${q.id}" maxlength="120" value="${esc(R.ps[q.id] || '')}">`}</div>`).join('')}
+      ${ps.open ? `<div class="q">${esc(ps.open.q)} <span class="small muted">(optional)</span><textarea class="ps-text" id="ps-${ps.open.id}" data-act="pstext" data-k="${ps.open.id}" maxlength="500">${esc(R.ps[ps.open.id] || '')}</textarea></div>` : ''}
+      <p class="need" id="ps-need" ${complete ? 'hidden' : ''}>Answer every question above to submit. Only the last one is optional.</p>
+      <button class="btn" id="surveybtn" data-act="survey" ${complete && !S.paused ? '' : 'disabled'}>Submit survey</button></div>`;
   }
   if (R.step === 'done'){
     h += `<div class="card wait"><h2>All done. Thank you!</h2><p>Your team's final design:</p>${setBlock(T.final || [])}<p class="small" style="margin-top:10px">Your participant ID: <b>${curSeat().pid}</b></p><p class="small muted">Please stay quiet until everyone finishes. We'll explain the study at the end.</p></div>`;
@@ -2261,7 +2388,7 @@ function copyText(txt, label){
 }
 function exportData(){
   return allTeams().filter(T => !S.consentOnly || !T.nonconsent).map(T => ({session:S.sessionId, team:T.id, condition:T.cond, spare:!!T.spare, late:!!T.late,
-    members:Object.fromEntries(activeRoles(T).map(k => [k, {pid:pidOf(T, k), consent:S.seats[T.roles[k].seat].consent, pseudonym:T.roles[k].pseudo, brief_check:T.roles[k].chk, pre:T.roles[k].pre, post:T.roles[k].sv, recall:T.roles[k].recall, accepted:T.roles[k].endorse}])),
+    members:Object.fromEntries(activeRoles(T).map(k => [k, {pid:pidOf(T, k), consent:S.seats[T.roles[k].seat].consent, pseudonym:T.roles[k].pseudo, brief_check:T.roles[k].chk, pre:T.roles[k].pre, post:T.roles[k].sv, recall:T.roles[k].recall, accepted:T.roles[k].endorse, accept_reason:T.roles[k].accept_reason || '', comprehension:T.roles[k].quiz, post_study:T.roles[k].ps}])),
     final_set:T.final, result:teamResult(T), facts:factFunnel(T), log:T.log}));
 }
 function messageRows(){
@@ -3220,6 +3347,10 @@ function describe(ev){
     case 'returned_to_app': return `Came back after ${fmtT(d.away_ms)}`;
     case 'round_closed_by_researcher': return `<i class="ic ic-alert"></i>Round ${d.round} closed by the researcher before they posted`;
     case 'skipped': return '<i class="ic ic-alert"></i>Final/survey closed by the researcher';
+    case 'edit': return `<b>Edited their round ${d.round} answer</b> (version ${d.version}): ${q(d.text)}<div class="pseudo">Picks ${(d.set || []).join(' ') || 'none'}</div>`;
+    case 'edit_open': return `Opened their round ${d.round} answer to edit`;
+    case 'edit_cancel': return 'Kept their earlier answer';
+    case 'comprehension': return 'Answered the brief questions';
     default: return esc(ev.type);
   }
 }
@@ -4682,15 +4813,25 @@ document.addEventListener('click', e => {
     case 'chk': R.chk[b.dataset.k] = b.dataset.v; track(c.seat, 'answer', {block:'brief_check', item:b.dataset.k, value:b.dataset.v, correct:b.dataset.k === 'role' ? b.dataset.v === r : b.dataset.v === 'no'});
       if (R.chk.role && R.chk.see) logEv(T, {round:0, who:r, kind:'check', text:`Brief check: role ${R.chk.role === r ? 'correct' : 'wrong'}, privacy ${R.chk.see === 'no' ? 'correct' : 'wrong'}`, set:null});
       return render();
-    case 'lik': (b.dataset.g === 'pre' ? R.pre : R.sv)[b.dataset.k] = +b.dataset.v; track(c.seat, 'answer', {block:b.dataset.g === 'pre' ? 'pre_survey' : 'post_survey', item:b.dataset.k, value:+b.dataset.v}); return render();
+    case 'lik': (b.dataset.g === 'pre' ? R.pre : b.dataset.g === 'ps' ? R.ps : R.sv)[b.dataset.k] = +b.dataset.v; track(c.seat, 'answer', {block:b.dataset.g === 'pre' ? 'pre_survey' : b.dataset.g === 'ps' ? 'post_study' : 'post_survey', item:b.dataset.k, value:+b.dataset.v}); return render();
+    case 'quiz': { const q = quizFor(r).find(x => x.id === b.dataset.id); if (!q || R.quiz[q.id]) return;
+      const ok = b.dataset.v === q.answer, ms = Date.now() - (R.cardSince || Date.now());
+      R.quiz[q.id] = {value:b.dataset.v, correct:ok, ms}; track(c.seat, 'answer', {block:'comprehension', item:q.id, value:b.dataset.v, correct:ok, first_try_correct:ok, ms}); return render(); }
+    case 'ps': R.ps[b.dataset.k] = b.dataset.v; track(c.seat, 'answer', {block:'post_study', item:b.dataset.k, value:b.dataset.v}); return render();
+    case 'startedit': { const n = +b.dataset.n, mine = [...T.log].reverse().find(e => e.kind === 'message' && e.who === r && e.round === n);
+      R.editing = true; R.editPicks = [...((mine && mine.set) || R.picks)]; R.editText = (mine && mine.text) || ''; track(c.seat, 'edit_open', {round:n}); return render(); }
+    case 'canceledit': R.editing = false; track(c.seat, 'edit_cancel', {}); return render();
+    case 'saveedit': { R.editing = false; if (!editPost(T, r, +b.dataset.n, R.editText.trim(), R.editPicks)) S.flash = 'The round has closed, so your earlier answer stands.'; render(); return window.scrollTo(0,0); }
     case 'leak': R.sv.leak = b.dataset.v; track(c.seat, 'answer', {block:'post_survey', item:'leak', value:b.dataset.v}); return render();
-    case 'ready': logEv(T, {round:0, who:r, kind:'pre', answers:{...R.pre}, text:'Pre-survey', set:null}); ready(T, r); render(); return window.scrollTo(0,0);
+    case 'ready': if (!quizFor(r).every(q => R.quiz[q.id])) return;
+      logEv(T, {round:0, who:r, kind:'comprehension', answers:Object.fromEntries(Object.entries(R.quiz).map(([k, a]) => [k, a.correct])), text:'Brief questions', set:null});
+      logEv(T, {round:0, who:r, kind:'pre', answers:{...R.pre}, text:'Pre-survey', set:null}); ready(T, r); render(); return window.scrollTo(0,0);
     case 'insfact': { const tag = `[${b.dataset.fact}] `; R.text = (R.text && !R.text.endsWith(' ') ? R.text + ' ' : R.text) + tag; R.tapped.push(b.dataset.fact); track(c.seat, 'insert_fact', {fact:b.dataset.fact});
       S.tab = 'chat'; render(); const el = document.getElementById('composer'); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } return; }
-    case 'send': clearTimeout(snapTimers[c.seat.pid + 'message']); track(c.seat, 'send_click', {chars:R.text.trim().length}); submitPost(T, r, +b.dataset.n, R.text.trim(), R.picks); render(); return window.scrollTo(0,0);
+    case 'send': if (!reasonOK(R.text)) return; clearTimeout(snapTimers[c.seat.pid + 'message']); track(c.seat, 'send_click', {chars:R.text.trim().length}); submitPost(T, r, +b.dataset.n, R.text.trim(), R.picks); render(); return window.scrollTo(0,0);
     case 'rate': rateCard(T, r, b.dataset.mid, b.dataset.v); return render();
-    case 'endorse': endorse(T, r, b.dataset.yes === '1', R.comment.trim()); render(); return window.scrollTo(0,0);
-    case 'survey': submitSurvey(T, r); render(); return window.scrollTo(0,0);
+    case 'endorse': if (!reasonOK(R.comment)) return; endorse(T, r, b.dataset.yes === '1', R.comment.trim()); render(); return window.scrollTo(0,0);
+    case 'survey': if (!postStudyDone(R, T.cond)) return; submitSurvey(T, r); render(); return window.scrollTo(0,0);
   }
 });
 document.addEventListener('change', e => {
@@ -4704,6 +4845,10 @@ document.addEventListener('change', e => {
   if (t.id === 'fnobots'){ S.fnobots = t.checked; return render(); }
   if (t.classList.contains('fkind')){ S.fkinds = t.checked ? [...new Set([...S.fkinds, t.value])] : S.fkinds.filter(x => x !== t.value); return render(); }
   if (!c) return;
+  if (t.dataset.act === 'pick' && c.R.editing){ const id = t.dataset.id;
+    c.R.editPicks = t.checked ? sortIds([...new Set([...c.R.editPicks, id])]) : c.R.editPicks.filter(x => x !== id);
+    if (cost(c.R.editPicks) > BUDGET) c.R.editPicks = c.R.editPicks.filter(x => x !== id);
+    track(c.seat, 'pick', {feature:id, on:t.checked, picks:c.R.editPicks.join(' '), cost:cost(c.R.editPicks), editing:true}); return render(); }
   if (t.dataset.act === 'pick'){ const id = t.dataset.id; c.R.picks = t.checked ? sortIds([...c.R.picks, id]) : c.R.picks.filter(x => x !== id); track(c.seat, 'pick', {feature:id, on:t.checked, picks:c.R.picks.join(' '), cost:cost(c.R.picks)}); return render(); }
   if (t.dataset.act === 'recall'){ const id = t.dataset.id; c.R.recall = t.checked ? [...new Set([...c.R.recall, id])] : c.R.recall.filter(x => x !== id); track(c.seat, 'answer', {block:'recall', item:id, value:t.checked}); return render(); }
 });
@@ -4714,14 +4859,24 @@ document.addEventListener('input', e => {
   if (t.id === 'fq'){ S.fq = t.value; render(); return; }
   if (t.id === 'peopleq'){ S.peopleQ = t.value; render(); return; }
   if (!c) return;
+  if (t.dataset.act === 'text' && c.R.editing){
+    c.R.editText = t.value; snap(c.seat, 'edit', t.value);
+    const btn = document.getElementById('sendbtn'); if (btn) btn.disabled = !reasonOK(t.value) || cost(c.R.editPicks) > BUDGET || S.paused;
+    packetLive({...c.R, picks:c.R.editPicks}, COND[c.T.cond].shared, S.paused, t.value, true); return;
+  }
   if (t.dataset.act === 'text'){
     if (!c.R.compose || !c.R.compose.start){ c.R.compose = {start:Date.now(), keys:0, back:0, pastes:0}; track(c.seat, 'typing_start', {field:'message'}); }
     c.R.text = t.value; snap(c.seat, 'message', t.value);
     const btn = document.querySelector('[data-act="send"]');
-    if (btn) btn.disabled = !t.value.trim() || cost(c.R.picks) > BUDGET || S.paused;
+    if (btn) btn.disabled = !reasonOK(t.value) || cost(c.R.picks) > BUDGET || S.paused;
     packetLive(c.R, COND[c.T.cond].shared, S.paused, t.value);
   }
-  if (t.dataset.act === 'comment'){ c.R.comment = t.value; snap(c.seat, 'accept_comment', t.value); }
+  if (t.dataset.act === 'comment'){ c.R.comment = t.value; snap(c.seat, 'accept_comment', t.value);
+    document.querySelectorAll('.endorse-b').forEach(x => { x.disabled = !reasonOK(t.value) || S.paused; });
+    const hn = document.getElementById('endorse-hint'); if (hn) hn.textContent = reasonOK(t.value) ? 'Thanks. Now choose yes or no.' : `Give a reason of at least ${REASON_MIN} characters, then choose.`; }
+  if (t.dataset.act === 'pstext'){ c.R.ps[t.dataset.k] = t.value; snap(c.seat, 'post_study:' + t.dataset.k, t.value);
+    const ok = (POST_COMMON.concat(COND[c.T.cond].mediator ? POST_AI : [])).every(([k]) => c.R.sv[k]) && c.R.sv.leak && postStudyDone(c.R, c.T.cond);
+    const sb = document.getElementById('surveybtn'), nd = document.getElementById('ps-need'); if (sb) sb.disabled = !ok || S.paused; if (nd) nd.hidden = ok; }
   if (t.dataset.act === 'rdraft'){ c.R.rdraft[t.dataset.mid] = t.value; snap(c.seat, 'card_comment:' + t.dataset.mid, t.value); }
 });
 /* Players cannot copy, cut, paste or drag text. Admin screens are not affected. Every try is logged. */

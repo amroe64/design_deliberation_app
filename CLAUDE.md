@@ -14,6 +14,9 @@ from an admin page.
   scoring rules in `server/rules.py`, the task content in `server/content.py`.
 - `prototype/index.html` — a single-file, no-server copy of the same interface with a
   simulated backend, for sharing and quick play-testing. Any UI change goes in both files.
+- Study settings (timers, reason length, incentive line, summary view, feature types, role key
+  features, result notes, brief questions, post-study survey) live in `team_session/config/study.json`.
+  The prototype keeps a copy in its `STUDY` block. Change both.
 
 ## Conventions the owner cares about
 
