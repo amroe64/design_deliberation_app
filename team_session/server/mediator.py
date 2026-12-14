@@ -334,7 +334,8 @@ class LLM:
         return (await self._chat(T,
             f"Shared discussion, round {rnd} of {rounds}. Transcript so far:\n{self._transcript(T)}\n\nPose ONE focused "
             f"question to the team that will surface information members have not yet shared (do not propose a bundle "
-            f"yourself yet).", "question")).strip()
+            f"yourself yet). Ask only about the 12 features in the shared table (F01 to F12) and what members have "
+            f"said. Do not ask about any other feature, part or topic.", "question")).strip()
 
     async def facilitated_final(self, T, rounds):
         return await self._propose(T,

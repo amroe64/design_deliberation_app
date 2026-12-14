@@ -236,9 +236,10 @@ with real data.
 ## 12. Open items before running with real students
 
 - **IRB approval** before any real data is collected.
-- **Mediator question prompt (Guided discussion):** a proposed line, "Ask only about the 12 features
+- **Mediator question prompt (Guided discussion):** the app now adds "Ask only about the 12 features
   in the shared table (F01 to F12) and what members have said. Do not ask about any other feature,
-  part or topic.", is **not applied** yet. Decide together with Inan so the app matches the simulation.
+  part or topic." (applied Dec 14). The simulation's prompt in knapsack_gabm/mediators.py does not
+  have this line yet, so tell Inan or add it there too so the two match.
 - **Role key features** in `study.json` need confirming.
 - **Rounds:** the app defaults to 2; the pre-registration and the simulation use 3.
 - Other differences from the simulation are listed in `ARC_LLM.md` (items 4 to 7).
